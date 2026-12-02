@@ -1,7 +1,7 @@
 ---
 exea_version: 1
-# This repo is public: any address written here is published. Fill it in before booking.
-owner_email: TODO
+# This repo is public, so this is the GitHub noreply address: it hides the real one and receives no mail.
+owner_email: 200022304+jaztulsi@users.noreply.github.com
 github_username: jaztulsi
 # The runner injects the token as $EXEA_GITHUB_PAT at run time; it is entered once on the Exea dashboard.
 # NEVER write the real token in this file.
