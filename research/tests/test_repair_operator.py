@@ -93,6 +93,7 @@ def test_restore_and_clamp_toward_ref():
     op.apply(model, opt, loc, "restore", ref=ref, alpha=1.0)
     assert torch.equal(v[:2], ref["weight"][:2]) and torch.equal(v[2:], v0[2:])
     v.copy_(v0)
+    ref["bias"] = torch.full_like(opt.state[model.bias]["exp_avg_sq"], 1e-4)  # global clamp needs every tensor's ref
     op.apply(model, opt, None, "clamp", channels="v", ref=ref, band=(0.5, 2.0))
     assert bool(((v >= 0.5e-4 * (1 - 1e-6)) & (v <= 2e-4 * (1 + 1e-6))).all())
 
