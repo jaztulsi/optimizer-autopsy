@@ -2,7 +2,7 @@
 
     python -m research.autopsy.mve --config research/experiments/proxy/config.yaml \
         --kind corrupt_batch --inject-step 160 --out results/autopsy
-    python -m research.autopsy.mve ... --battery repair --lag 3          # C-4 repair battery (--cwb: + A5 arms)
+    python -m research.autopsy.mve ... --battery repair --lag 3          # C-4 repair battery (--cwb: + A5, --c3: + C3)
     python -m research.autopsy.mve --config ... --battery chaos --inject-step 1000 \
         --placebo 111 --placebo-channels w,g,opt --data-forks 8      # chaos floor only (docs/chaos_floor.md)
     python -m research.autopsy.mve ... --kind hard_rows --battery appeal --appeal-k 10   # RML-3 kill test, part 1
@@ -185,6 +185,117 @@ def phase_b(cfg, recipe, log0, dts, eps, coefs=(), dose_taus=(), extra=None):
     return br
 
 
+C3_N_NULL = 6  # normal steps for the localizer's tau_d, as spikes/capture.py's n_normal
+
+
+def c3_null_steps(inject_step: int) -> list[int]:
+    """The normal steps the --c3 null is read at: C3_N_NULL steps up to 20 apart, ending >= 20 steps (or half
+    the run, if shorter) before the fork, as capture.py's normal_gap / save_every."""
+    gap = min(20, inject_step // 2)
+    every = max(1, min(20, (inject_step - gap) // C3_N_NULL))
+    return [s for s in range(inject_step - 1 - gap, 0, -every)][:C3_N_NULL]
+
+
+def c3_collector(inject_step: int, d: int):
+    """`on_step` for prime_trunk, plus a finish() that returns {"vbar", "null", "d"} for the --c3 arms.
+
+    vbar is the debiased EMA of v (rho 0.99) over every step before the fork. The arms localize at the top of
+    `at` = inject_step + d, so their v is d steps past the frozen vbar; each null row pairs v after normal step
+    s with the vbar read d steps earlier, so a normal step's drift spans the same d steps as the spike's."""
+    from research.localizer.poison import VBarAccumulator
+
+    acc = VBarAccumulator(rho=0.99, lag=1)  # after on_step(s), the EMA holds v up to s - 1
+    steps = c3_null_steps(inject_step)
+    want_vbar = {s - d + 1: s for s in steps if s - d + 1 >= 1}
+    rows: dict = {}
+
+    def on_step(step, info):
+        acc(step, info)
+        if step in want_vbar and acc.n:
+            rows.setdefault(want_vbar[step], {})["vbar"] = acc.read()
+        if step in rows and "vbar" in rows[step]:
+            st, named = info["opt"].state, info["model"].named_parameters()
+            rows[step]["v"] = {n: st[p]["exp_avg_sq"].detach().cpu().clone() for n, p in named}
+
+    def finish():
+        null = [rows[s] for s in sorted(rows) if "v" in rows[s]]
+        if len(null) < 3:
+            raise SystemExit(f"--c3 needs >= 3 normal steps before the fork, got {len(null)}: inject later")
+        return {"vbar": acc.flush().read(), "null": null, "d": d}
+
+    return on_step, finish
+
+
+def save_c3(c3: dict, path: str) -> None:
+    from safetensors.torch import save_file
+
+    flat = {f"vbar|{n}": t.contiguous() for n, t in c3["vbar"].items()}
+    for i, row in enumerate(c3["null"]):
+        flat.update({f"null{i}|{k}|{n}": t.contiguous() for k in ("v", "vbar") for n, t in row[k].items()})
+    save_file(flat, path, metadata={"d": str(c3["d"])})
+
+
+def load_c3(path: str) -> dict:
+    from safetensors import safe_open
+
+    out: dict = {"vbar": {}, "null": []}
+    with safe_open(path, "pt") as f:
+        out["d"] = int(f.metadata()["d"])
+        for key in f.keys():
+            head, *rest = key.split("|")
+            if head == "vbar":
+                out["vbar"][rest[0]] = f.get_tensor(key)
+            else:
+                i = int(head[4:])
+                out["null"] += [{"v": {}, "vbar": {}} for _ in range(i + 1 - len(out["null"]))]
+                out["null"][i][rest[0]][rest[1]] = f.get_tensor(key)
+    return out
+
+
+def c3_arms(cfg, recipe, data_dir, c3, window, at, lag, extra):
+    """Exploratory --c3 arms (C3, repair/operator.py; not preregistered), both firing at RML's `at`:
+    C3-undo@lag = selective RML-1 (m+v undo) on the groups the no-HVP localizer selects from live v vs vbar,
+    tau_d from the normal-step null (an empty selection edits nothing); Bclamp@lag = global band clamp of v to
+    [0.5, 2] x vbar, the baseline the localizer must beat (PLAN_V8 §6.5). extra[name] gets what each did."""
+    from research.autopsy import undo
+    from research.harness.fork import Branch, compose
+    from research.localizer import curvature, pipeline, poison, snr
+    from research.repair import operator
+
+    def localize(model, opt):
+        lay = curvature.layout(curvature.param_index(model))
+        flat = lambda named: snr.flat_from_named(named, lay)  # noqa: E731
+        v = {n: opt.state[p]["exp_avg_sq"] for n, p in model.named_parameters()}
+        null = [{"v": flat(r["v"]), "vbar": flat(r["vbar"])} for r in c3["null"]]
+        groups = pipeline.make_groups(lay, "tensor")
+        return poison.localize(v=flat(v), vbar=flat(c3["vbar"]), groups=groups, null=null, t=at)
+
+    br = {}
+    name = f"C3-undo@{lag}"
+    log, extra[name] = undo.new_log(), {}
+
+    def c3_undo(step, ctx, out=extra[name]):
+        if step == at:
+            loc = localize(ctx["model"], ctx["opt"])
+            out.update(selected=loc["selected"], tau_d=loc["provenance"]["thresholds"]["tau_d"])
+            out["edited"] = operator.apply(ctx["model"], ctx["opt"], loc, "undo", channels="m+v", log=log, at_step=at)
+
+    br[name] = Branch(name, compose(recipe.pre_step, c3_undo), cfg, undo.as_record_hook(log, window, data_dir=data_dir))
+
+    name = f"Bclamp@{lag}"
+    extra[name] = {}
+
+    def clamp(step, ctx, out=extra[name]):
+        if step == at:
+            v = [ctx["opt"].state[p]["exp_avg_sq"] for p in ctx["model"].parameters()]
+            before = [t.clone() for t in v]
+            operator.apply(ctx["model"], ctx["opt"], None, "clamp", channels="v", ref=c3["vbar"], band=(0.5, 2.0))
+            out["clamped_frac"] = sum(int((a != b).sum()) for a, b in zip(v, before)) / sum(t.numel() for t in v)
+
+    br[name] = Branch(name, compose(recipe.pre_step, clamp), cfg)
+    return br
+
+
 def repair_battery(cfg, recipe, data_dir, snap, lag, detector_t0=None, extra=None, cwb_arms=False):
     """C-4: the Task-9 battery (Bs clip at 0.5x trunk clip, PLAN_V8 §7.2) + published baselines + RML
     (state-only, fired `lag` steps after the window -- a detector-timed lag, not the oracle):
@@ -246,6 +357,10 @@ def repair_battery(cfg, recipe, data_dir, snap, lag, detector_t0=None, extra=Non
             extra[name] = {}
             fix, track = cwb.as_hooks(window, at, mode, data_dir=data_dir, out=extra[name])
             br[name] = Branch(name, compose(recipe.pre_step, fix), cfg, track)
+    if snap.get("c3") is not None:  # opt-in (--c3), like cwb_arms
+        if snap["c3"]["d"] != at - recipe.inject_step:
+            raise SystemExit(f"--c3 null was primed for d={snap['c3']['d']}, this run needs {at - recipe.inject_step}")
+        br.update(c3_arms(cfg, recipe, data_dir, snap["c3"], window, at, lag, extra))
     return br
 
 
@@ -346,6 +461,9 @@ def run_instance(args) -> str:
     out_path, snap_path = os.path.join(args.out, f"{tag}.json"), os.path.join(args.out, f"{tag}.snap.safetensors")
     rollback_path = os.path.join(args.out, f"{tag}.rollback.safetensors")  # snapshot.save drops Brollback_k's snapshot
     repair = args.battery == "repair"
+    if args.c3 and not repair:
+        raise SystemExit("--c3 adds repair-battery arms; use it with --battery repair")
+    c3_path = os.path.join(args.out, f"{tag}.c3.safetensors")  # v_bar + the normal-step null for the --c3 arms
 
     # An optim.schedule needs nothing here: trunk.train_forward applies it, so prime_trunk, B* and every fork get it.
     if os.path.exists(snap_path):  # resume: seed once ourselves, reuse the primed pre-spike snapshot
@@ -355,11 +473,19 @@ def run_instance(args) -> str:
             if not os.path.exists(rollback_path):
                 raise SystemExit(f"{rollback_path} is missing: Brollback_k can't run; use a new --out to prime again")
             snap["rollback_snapshot"] = load(rollback_path)
+        if args.c3:
+            if not os.path.exists(c3_path):
+                raise SystemExit(f"{c3_path} is missing: the --c3 arms can't run; use a new --out to prime again")
+            snap["c3"] = load_c3(c3_path)
     else:
         k = ROLLBACK_K if repair else None
-        snap = prime_trunk(cfg, data_dir, args.inject_step, meta={"instance": tag}, rollback_k=k)
-        if repair:  # before snap_path, so a snap on disk means its rollback file is there too
+        on_step, finish = c3_collector(args.inject_step, args.width + args.lag) if args.c3 else (None, None)
+        snap = prime_trunk(cfg, data_dir, args.inject_step, meta={"instance": tag}, rollback_k=k, on_step=on_step)
+        if repair:  # before snap_path, so a snap on disk means its rollback (and c3) file is there too
             save(snap["rollback_snapshot"], rollback_path)
+        if args.c3:
+            snap["c3"] = finish()
+            save_c3(snap["c3"], c3_path)
         save(snap, snap_path)
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -539,6 +665,7 @@ def parser() -> argparse.ArgumentParser:
         "--detector-t0", type=int, default=None, help="repair battery: detector step (default: window end + --lag)"
     )
     ap.add_argument("--cwb", action="store_true", help="repair battery: add the CWB@lag and RML-w@lag arms (A5)")
+    ap.add_argument("--c3", action="store_true", help="repair battery: add the C3-undo@lag and Bclamp@lag arms")
     ap.add_argument("--data-dir", default=None)
     ap.add_argument("--shard", default="proxy")
     ap.add_argument("--out", default="results/autopsy")

@@ -90,7 +90,7 @@ def _edit(states, loc, mode, *, channels, ref, alpha, band, log, at_step, betas)
                     raise ValueError(f"{mode} has a v reference only; {name!r} asks for m")
                 if ref is None or name not in ref:
                     raise KeyError(f"{mode}: ref has no entry for {name!r}")
-                T = torch.as_tensor(ref[name]).double()
+                T = torch.as_tensor(ref[name]).to(x.device).double()  # v_bar is kept on CPU, v may be on the GPU
                 if tuple(T.shape) != tuple(t.shape):
                     raise ValueError(f"ref[{name!r}] shape {tuple(T.shape)} != v shape {tuple(t.shape)}")
             if mode == "reset":
