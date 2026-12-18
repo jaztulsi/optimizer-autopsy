@@ -153,8 +153,9 @@ tokens for one step. At dose c = 1 the arm is that real spike; at c ∈ {10, 30}
 Planted v inflations with exact ground truth are used to check the localizer.
 
 **Arms.** At each dose, none / undo-m / undo-v / undo-m+v at τ = 0 and a global cooldown arm. A remedy battery at
-c = 1 and lag 3 compares RML with gradient clipping, batch skipping (oracle and detector-timed), global resets of m and v,
-restoring v̄, SPAM and its two halves (clip only, reset only), ZClip, AdaGC and rollback; every baseline is tuned on the exploratory seed only.
+c = 1 compares RML at lag 3 with skipping the spike batch (plus a tighter clip), skipping the optimizer step (oracle-
+and detector-timed), a one-time reset of m and v, a one-time reset of v alone, SPAM and its two halves (clip only,
+reset only), ZClip, AdaGC and rollback. Baseline settings are reported as run.
 
 **β regime.** β2 ∈ {0.95, 0.99, 0.999} at β1 = 0.9, and β1 ∈ {0.8, 0.95} at β2 = 0.95, on seeds 1–3, each read
 one v-memory (1/(1−β2) steps) after the spike.
