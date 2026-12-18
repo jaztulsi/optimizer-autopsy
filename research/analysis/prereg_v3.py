@@ -5,7 +5,7 @@
 Reads the instance dirs research/gpu/exea_prereg_v3.sh writes (s<k>_inj<step>, s<k>_repair_inj<step>,
 s<k>_b1_<beta1>) and the runner's e1_seeds file (the cost rule), and writes score.json and score.md. Written
 before any prereg-v3 data existed. CPU tests: research/tests/test_prereg_v3.py. Not scored here: S1 (beta2 arms,
-x_bar matching) and v2's H-A..H-F on seeds 1-4.
+x_bar matching), v2's H-A..H-F on seeds 1-4, and the "within chaos" label (|d| < 2; autopsy/report.py).
 
 Readings where the frozen text leaves a choice (the results note lists them as written here):
  R1 Y(arm) = val(arm) - val(B*) at the fork's last probe, step max_steps - 1 = 1999 ("the end of the run").
@@ -16,8 +16,10 @@ Readings where the frozen text leaves a choice (the results note lists them as w
     were -inf: the hypothesis is reported as failing, with the seeds named.
  R5 P4(a)'s 95% interval is the t interval, the bounds of two one-sided t-tests at alpha = 0.025, as in P1.
  R6 A seed's Delta==0 gate is its E1 Pl_0 fork replaying B* exactly at every probe; its clean run is B* at
-    step 1999. Either failing excludes the seed.
+    step 1999. Either failing excludes the seed; a non-finite value fails either check.
  R7 e1_seeds = 5 (cost rule) switches P2, P3, P4(b) and P5 to the one-sided t-test of mean > 0.
+ R8 An arm that ran but has a non-finite held-out loss is reported as diverged, with the arm and seeds named. Its
+    hypothesis is incomplete: no number stands in for it in a test.
 """
 
 from __future__ import annotations
@@ -41,8 +43,15 @@ S3_STEP = 1998  # horizon 999 of the fork from step 1000, before SPAM's reset at
 UNDEF = "undefined"  # counts against every hypothesis that uses it (R4)
 
 
+class Diverged(str):
+    """In place of a Y whose arm ran but is not finite (R8): which arm, in which fork."""
+
+
 def _f(fn, *xs):
-    """fn(*xs), None if any input is missing, UNDEF if any is undefined."""
+    """fn(*xs); Diverged if any input diverged, else None if any is missing, else UNDEF if any is undefined."""
+    div = [part for x in xs if isinstance(x, Diverged) for part in x.split(", ")]
+    if div:
+        return Diverged(", ".join(dict.fromkeys(div)))
     if any(x is None for x in xs):
         return None
     if any(isinstance(x, str) for x in xs):
@@ -51,13 +60,17 @@ def _f(fn, *xs):
 
 
 def _y(res, name, step=None):
-    """val(name) - val(B*) at `step` (default: the last probe, R1); None if missing or not finite."""
+    """val(name) - val(B*) at `step` (default: the last probe, R1); None if missing, Diverged if not finite (R8)."""
     try:
         h = str(step if step is not None else max(res["horizons"]))
-        y = res["branches"][name]["val"][h] - res["branches"]["B*"]["val"][h]
+        val, clean = (res["branches"][n]["val"][h] for n in (name, "B*"))
+        y = val - clean
     except (KeyError, TypeError, ValueError):
         return None
-    return y if math.isfinite(y) else None
+    if math.isfinite(y):
+        return y
+    # the first horizon is 1 in every run scored here, so the first probe is the fork's own step
+    return Diverged(f"{name if math.isfinite(clean) else 'B*'} diverged (fork from step {min(res['horizons'])})")
 
 
 def cells(res) -> dict:
@@ -118,12 +131,14 @@ def exclusion(e1: dict):
         if res is None:
             continue
         hs = res["horizons"]
+        bstar = res["branches"].get("B*", {}).get("val", {}).get(str(max(hs)))
+        if bstar is not None and not math.isfinite(bstar):  # before the gate: Pl_0 - B* is nan here too
+            return f"clean run diverged: held-out loss {bstar} at step {max(hs)}"
+        if bstar is not None and bstar > CLEAN_MAX:
+            return f"clean run ends at {bstar:.4f} nats, above {CLEAN_MAX:.3f}"
         d0 = [_y(res, "Pl_0", h) for h in hs]  # None where a crashed fork never reached h: not a failure
         if any(d is not None and d != 0.0 for d in d0):
             return f"Pl_0 does not replay B* exactly in the fork from step {s} (Delta==0 gate)"
-        bstar = res["branches"].get("B*", {}).get("val", {}).get(str(max(hs)))
-        if bstar is not None and bstar > CLEAN_MAX:
-            return f"clean run ends at {bstar:.4f} nats, above {CLEAN_MAX:.3f}"
     return None
 
 
@@ -138,11 +153,13 @@ def _effect(x: np.ndarray) -> dict:
 def verdict(vals: dict, test: str, ttest: bool) -> dict:
     """One hypothesis part. test: "positive" (mean > 0), "equiv" (P1, +-0.01) or "interval" (P4a, [1.5, 2.5])."""
     missing = [k for k, v in vals.items() if v is None]
-    undef = [k for k, v in vals.items() if isinstance(v, str)]
+    div = [f"seed {k}: {v}" for k, v in vals.items() if isinstance(v, Diverged)]
+    undef = [k for k, v in vals.items() if isinstance(v, str) and not isinstance(v, Diverged)]
     x = np.array([v for v in vals.values() if isinstance(v, float)], dtype=np.float64)
     row = {"per_seed": vals, "n": len(vals)} | _effect(x)
-    if missing:
-        return row | {"result": "incomplete", "why": f"no value for seeds {missing}"}
+    if missing or div:
+        why = div + ([f"no value for seeds {missing}"] if missing else [])
+        return row | {"result": "incomplete", "why": "; ".join(why)}
     if undef:
         return row | {"result": "fail", "why": f"seeds {undef} count against it (R4)"}
     if x.size < 2:
@@ -208,7 +225,7 @@ def score(runs: dict, n_seeds: int) -> dict:
     for b1, name in ((0.8, "s{}_b1_0.8"), (0.9, "s{}_inj1800"), (0.95, "s{}_b1_0.95")):
         p = {k: decompose(cells(runs.get(name.format(k)))[10])["pi"] for k in (1, 2, 3) if k not in excluded}
         x = [v for v in p.values() if isinstance(v, float)]
-        s2[b1] = {"per_seed": p, "mean": sum(x) / len(x) if x else None}
+        s2[b1] = {"per_seed": p, "mean": sum(x) / len(x) if x else None, "n": len(x)}
     ranked = [b for b in s2 if s2[b]["mean"] is not None]
     s3 = {}  # SPAM's reset vs its clip at step 1000, c = 1, read at step 1998; the p carries no claim
     for k in stats:
@@ -239,7 +256,11 @@ def load(root: str) -> dict:
 
 
 def _num(v):
-    return f"{v:+.5f}" if isinstance(v, float) else str(v)
+    return f"{v:+.5f}" if isinstance(v, float) else _cell(v)
+
+
+def _cell(v):
+    return str(v).replace("|", "\\|")  # arm names such as Px30|U_v@0 would split a markdown table cell
 
 
 def markdown(sc: dict) -> str:
@@ -247,7 +268,7 @@ def markdown(sc: dict) -> str:
         "# prereg-v3 score (docs/prereg_v3.md, tag prereg-v3)",
         "",
         f"Seeds 1-{sc['n_seeds']}, {sc['test']} test at one-sided alpha = {ALPHA}. "
-        f"Excluded: {sc['excluded'] or 'none'}. Readings R1-R7: research/analysis/prereg_v3.py.",
+        f"Excluded: {sc['excluded'] or 'none'}. Readings R1-R8: research/analysis/prereg_v3.py.",
     ]
     seeds = list(sc["per_seed"])
     for fam, hyps in sc["families"].items():
@@ -257,21 +278,27 @@ def markdown(sc: dict) -> str:
             for n, p in r["parts"].items():
                 cols = [h, r["result"], f"{n}: {p.get('result', '-')}", _num(p.get("mean")), p.get("boot95", "-")]
                 cols += [p.get("t95", p.get("p", "-")), p.get("why", r.get("why", ""))]
-                lines.append("| " + " | ".join(map(str, cols)) + " |")
+                lines.append("| " + " | ".join(map(_cell, cols)) + " |")
         lines += ["", "| Part | " + " | ".join(f"s{k}" for k in seeds) + " |", "|---" * (len(seeds) + 1) + "|"]
         for h, r in hyps.items():
             for n, p in r["parts"].items():
                 lines.append(f"| {n} | " + " | ".join(_num(v) for v in p["per_seed"].values()) + " |")
+        if fam == "A":  # the planted c = 1 arm beside the real spike (Hypotheses, Family A); not tested
+            for s in STEPS:
+                for arm, key in (("B0", "none"), ("Px1", "Px")):
+                    ys = [sc["per_seed"][k]["cells"][s][1][key] for k in seeds]
+                    lines.append(f"| {arm}, c = 1, step {s} | " + " | ".join(map(_num, ys)) + " |")
     s2, s3 = sc["S2"], sc["S3"]
     lines += [
         "",
         "## Secondary (no pass/fail)",
         "",
         f"- S2, beta1 order of the seed-mean pi(c = 10, step 1800), low to high: {s2['beta1_by_mean_pi']} "
-        f"(means {({b: v['mean'] for b, v in s2['by_beta1'].items()})})",
+        f"(means {({b: v['mean'] for b, v in s2['by_beta1'].items()})}; "
+        f"seeds behind each mean {({b: v['n'] for b, v in s2['by_beta1'].items()})})",
         f"- S3, Y(Bspam_reset) - Y(Bspam_clip) at step {S3_STEP}: mean {_num(s3.get('mean'))}, 95% bootstrap "
         f"{s3.get('boot95', '-')}, sign-flip p {s3['sign_flip_p']} (no claim); per seed {s3['per_seed']}",
-        "- Not scored here: S1 and v2's H-A..H-F on seeds 1-4.",
+        "- Not scored here: S1, v2's H-A..H-F on seeds 1-4, and the |d| < 2 chaos label (autopsy/report.py).",
     ]
     return "\n".join(lines) + "\n"
 

@@ -102,7 +102,18 @@ def test_cost_rule_switches_to_the_t_test():
     assert sc["families"]["A"]["P1"]["parts"]["P1"]["result"] == "pass"  # P1 is two one-sided t-tests either way
 
 
-@pytest.mark.parametrize("kw, why", [({"pl0": 1e-9}, "Delta==0"), ({"bstar": 3.2}, "clean run")])
+NAN = float("nan")
+
+
+@pytest.mark.parametrize(
+    "kw, why",
+    [
+        ({"pl0": 1e-9}, "Delta==0"),
+        ({"pl0": NAN}, "Delta==0"),
+        ({"bstar": 3.2}, "clean run"),
+        ({"bstar": NAN}, "clean run diverged"),
+    ],
+)
 def test_exclusion(kw, why):
     sc = pv.score(_runs(**kw), 7)
     assert list(sc["excluded"]) == [1] and why in sc["excluded"][1]
@@ -115,6 +126,24 @@ def test_missing_instance_is_incomplete_not_a_fail():
     sc = pv.score(runs, 7)
     assert _res_of(sc, "P5") == "incomplete" and _res_of(sc, "P1") == "pass"
     assert sc["S3"]["sign_flip_p"] is not None  # S3 reads only the fork from step 1000
+
+
+def test_a_diverged_arm_is_named_not_called_missing():
+    runs = _runs()
+    runs["s3_repair_inj1800"]["branches"]["Bvreset"]["val"]["1999"] = NAN
+    runs["s2_inj1000"]["branches"]["Px30|U_v@0"]["val"]["1999"] = NAN
+    sc = pv.score(runs, 7)
+    assert sc["excluded"] == {}  # an arm that diverges is a result, not a broken seed
+    for fam, h, why in (
+        ("A", "P5", "seed 3: Bvreset diverged (fork from step 1800)"),
+        ("B", "P2", "seed 2: Px30|U_v@0 diverged (fork from step 1000)"),
+    ):
+        part = sc["families"][fam][h]["parts"][h]
+        assert part["result"] == "incomplete" and part["why"] == why
+        assert "p" not in part  # no number stands in for it
+    md = pv.markdown(sc)
+    assert "Px30\\|U_v@0 diverged" in md  # the arm name's "|" must not split a table cell
+    assert "| B0, c = 1, step 1000 |" in md and "| Px1, c = 1, step 1000 |" in md
 
 
 def test_main_reads_the_runner_layout(tmp_path):
