@@ -64,11 +64,11 @@ C-1's prediction that the memory share rises with β1 is not seen here.
 | RML-sel | −0.00085 | +0.00169 | +0.00094 |
 | skip-step, oracle timing | −0.00130 | +0.00314 | −0.00015 |
 | skip-step, detector timing | +0.00182 | +0.00291 | +0.00504 |
-| skip batch (Bs) | +0.00076 | +0.00285 | +0.00196 |
-| clip (Bg) | −0.00205 | +0.00192 | +0.00983 |
+| skip batch + tighter clip (Bs) | +0.00076 | +0.00285 | +0.00196 |
+| global reset of m and v (Bg) | −0.00205 | +0.00192 | +0.00983 |
 | rollback | +0.00384 | −0.00004 | +0.00653 |
 | rollback k | +0.01315 | +0.00860 | +0.01052 |
-| v̄ reset | +0.07403 | +0.05288 | +1.59753 |
+| v-only reset, v set to zero (Bvreset) | +0.07403 | +0.05288 | +1.59753 |
 | SPAM | +0.07991 | +0.04875 | +0.00600 |
 | ZClip | −0.00263 | −0.00014 | +0.00243 |
 | AdaGC | +0.01357 | +0.00658 | +0.01268 |
