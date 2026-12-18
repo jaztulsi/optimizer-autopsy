@@ -106,6 +106,7 @@ def _edit(states, loc, mode, *, channels, ref, alpha, band, log, at_step, betas)
                 new = x - d
                 if k == "exp_avg_sq":
                     new = new.clamp_min(0)
+            rows = rows.to(t.device)  # masks are built on CPU, the moments may be on the GPU
             mask = rows.view(-1, *[1] * (t.dim() - 1)) if t.dim() else rows.view(())
             t.copy_(torch.where(mask, new.to(t.dtype), t))
             edited += int(mask.expand_as(t).sum())

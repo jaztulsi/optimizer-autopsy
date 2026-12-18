@@ -392,6 +392,8 @@ def test_repair_battery_runs_brollback_k_at_matched_horizons_and_resumes(tmp_pat
 
     from research.autopsy import mve
     from research.baselines.rollback import ROLLBACK_K as K
+    from research.localizer import poison
+    from research.repair import operator
 
     monkeypatch.setenv("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     for split in ("train", "val"):
@@ -417,6 +419,29 @@ def test_repair_battery_runs_brollback_k_at_matched_horizons_and_resumes(tmp_pat
     argv += ["--battery", "repair", "--lag", str(lag), "--horizons", "4"]
     argv += ["--data-dir", str(tmp_path), "--out", str(out), "--skip-preflight", "--cwb", "--c3"]
 
+    # --c3: the real localizer runs; if this tiny model drifts too little to select, take its top-scoring group,
+    # so the arm always has something to edit. `undone` records which tensors' moments the undo really changed.
+    real_localize, real_apply, undone = poison.localize, operator.apply, []
+
+    def localize(**kw):
+        loc = real_localize(**kw)
+        loc["selected"] = loc["selected"] or [max(loc["groups"], key=lambda g: loc["groups"][g]["score"])]
+        return loc
+
+    def apply(model, opt, loc, mode, **kw):
+        def moments(k):
+            return {n: opt.state[p][k].clone() for n, p in model.named_parameters()}
+
+        before = {k: moments(k) for k in ("exp_avg", "exp_avg_sq")}
+        edited = real_apply(model, opt, loc, mode, **kw)
+        if mode == "undo":
+            changed = [{n for n, t in moments(k).items() if not torch.equal(t, before[k][n])} for k in before]
+            undone.append(({loc["groups"][g]["tensor"] for g in loc["selected"]}, *changed))
+        return edited
+
+    monkeypatch.setattr(poison, "localize", localize)
+    monkeypatch.setattr(operator, "apply", apply)
+
     mve.main(argv)
     path = next(out.glob("*.json"))
     res = json.loads(path.read_text())
@@ -430,8 +455,9 @@ def test_repair_battery_runs_brollback_k_at_matched_horizons_and_resumes(tmp_pat
     assert all("verdicts" in br[n]["metrics"] for n in ("RML2", "RML2@win"))  # RML-2 ran and its log is in the JSON
     assert all(br[n]["metrics"]["a_norm"] > 0 for n in ("CWB@1", "RML-w@1"))  # --cwb: both A5 arms committed
     c3 = br["C3-undo@1"]["metrics"]  # --c3: the localizer ran on live v and the operator edited its selection
-    assert c3["tau_d"] > 0 and isinstance(c3["selected"], list) and c3["edited"] >= 0
-    assert (c3["edited"] > 0) == bool(c3["selected"])
+    assert c3["tau_d"] > 0 and c3["selected"] and c3["edited"] > 0
+    ((want, m_changed, v_changed),) = undone  # it fired once, on both moments of the selected tensors only
+    assert want and m_changed == want and v_changed == want
     assert 0 <= br["Bclamp@1"]["metrics"]["clamped_frac"] <= 1
 
     kept = br.pop("Brollback_k")

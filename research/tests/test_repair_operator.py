@@ -93,9 +93,26 @@ def test_restore_and_clamp_toward_ref():
     op.apply(model, opt, loc, "restore", ref=ref, alpha=1.0)
     assert torch.equal(v[:2], ref["weight"][:2]) and torch.equal(v[2:], v0[2:])
     v.copy_(v0)
+    op.apply(model, opt, loc, "restore", ref=ref, alpha=0.5)  # halfway in log space: sqrt(v * T)
+    assert torch.allclose(v[:2], (v0[:2].double() * 1e-4).sqrt().float(), rtol=1e-6, atol=0)
+    assert torch.equal(v[2:], v0[2:])
+    v.copy_(v0)
     ref["bias"] = torch.full_like(opt.state[model.bias]["exp_avg_sq"], 1e-4)  # global clamp needs every tensor's ref
     op.apply(model, opt, None, "clamp", channels="v", ref=ref, band=(0.5, 2.0))
     assert bool(((v >= 0.5e-4 * (1 - 1e-6)) & (v <= 2e-4 * (1 + 1e-6))).all())
+
+
+@pytest.mark.parametrize("mode", op.MODES)
+def test_every_mode_leaves_w_and_the_step_counter_alone(mode):
+    model, opt = _model_opt()
+    w0 = [p.detach().clone() for p in model.parameters()]
+    steps0 = [st["step"].clone() for st in opt.state.values()]
+    v0 = opt.state[model.weight]["exp_avg_sq"].clone()
+    ref = {n: torch.full_like(p, 1e-4) for n, p in model.named_parameters()}
+    op.apply(model, opt, None, mode, channels="v", ref=ref, log=_log(model), at_step=11)
+    assert not torch.equal(opt.state[model.weight]["exp_avg_sq"], v0)  # the edit happened
+    assert all(torch.equal(p, w) for p, w in zip(model.parameters(), w0))
+    assert all(torch.equal(st["step"], s) for st, s in zip(opt.state.values(), steps0))
 
 
 def test_bad_inputs_raise():
