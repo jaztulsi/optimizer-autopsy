@@ -10,7 +10,7 @@ toy GPT (1 layer, 16 dimensions, synthetic data, CPU). **Nothing has been run on
 
 | Claim | Simulation | Toy GPT (CPU) | Real model |
 |---|---|---|---|
-| A1 Isochron dating | Holds, within 1 step | Holds for ages 0 to 8; one false date on a clean run | Not run |
+| A1 Isochron dating | Holds, within 1 step | Holds while the spike is large and recent; no false dates in 200 held-out clean states | Not run |
 | A2 Blind step | Holds at every dose tried | 9 and 11, predicted 8.4 | Not run |
 | A3 Shock-null erasure | Holds | Cleans v, but **harmful alone**; works with a momentum reset | Not run |
 | B1 Refocusing | Holds in the linear model | **No echo at the predicted time** (0 of 3) | Not run |
@@ -31,6 +31,8 @@ leaves marks in both notes, so the next steps are wrong too.
 the two leftovers depends only on how much time has passed, not on how big the spike was. So one saved checkpoint and a few
 fresh batches give the step of the spike, with no log. Geologists date rocks this way, from two elements that decay at
 different speeds. It gives the step to about ±1 while the spike is recent, not a guaranteed exact step.
+Normal training also leaves small leftovers, so the method answers "no spike" unless both are well above normal. The price: a
+small or old spike gets no date.
 
 **Blind step: when does the damage hide?** Right after a spike, the typical step size |m|/√v is too big. Later it is too
 small, because v forgets more slowly. In between it passes through its normal value. That happens about 8 steps after the
@@ -90,8 +92,16 @@ Their ratio has no h in it:
     τ̂ = ln( Σ(m² − κĝ²) / Σ(v − ĝ²) / R₀ ) / ln ρ                              (A1)
 
 ĝ² is the mean squared gradient of a few fresh batches at the checkpoint. The clock runs when ρ < 1, so β1² < β2. Values: R₀ = 0.2
-and ρ = 0.853 at β2 = 0.95; R₀ = 10 and ρ = 0.811 at β2 = 0.999. Derived range: ±1 step up to about 50 steps back (z = 100, 10⁵
-coordinates, β2 = 0.95).
+and ρ = 0.853 at β2 = 0.95; R₀ = 10 and ρ = 0.811 at β2 = 0.999.
+
+**Threshold.** A clean run shows some excess too, because gradients drift. So a date is given only if both excesses pass T times the
+healthy level, with T = 2 (`MIN_EXCESS`):
+
+    E[m²]/(κσ²) − 1 > T   and   E[v]/σ² − 1 > T
+    smallest spike:   z > √(T/(1−β2))  =  6.3 at β2 = 0.95,  45 at β2 = 0.999
+    oldest age:       τ_max ≈ ln( z² (1−β1)² / (Tκ) ) / (−2 ln β1)  =  11, 21, 32 steps for z = 10, 30, 100
+
+Here z is the RMS spike size over all the coordinates used.
 
 The weight push already made, in units of η, from the checkpoint alone:
 
@@ -101,11 +111,12 @@ The weight push already made, in units of η, from the checkpoint alone:
 date(checkpoint, batches):
     g2 = mean over batches of grad(w)^2
     dm, dv = sum(m^2 - kappa*g2), sum(v - g2)
-    if dm <= 0 or dv <= 0: return "no spike"
+    if dm <= T*kappa*sum(g2) or dv <= T*sum(g2): return "no spike that can be dated"
     return log(dm/dv/R0) / log(rho)
 ```
 
-**Kill rule.** Dead if the median error is over 2 steps at ages 0 to 20 on the proxy, or if clean checkpoints produce a date.
+**Kill rule.** Dead if the median error is over 2 steps at ages 0 to 20 on the proxy, or if clean checkpoints produce a date. Set T on
+the proxy's own clean checkpoints first, and test on others.
 **Limits.** Real gradients have persistent means and the spike changes later gradients; both bias the date. To repair v alone, a few
 fresh batches do as well; the date is needed to name the bad batch and for (A2).
 
@@ -250,9 +261,32 @@ hundredths are small at this scale). *v error* is measured one step after the re
 
 | True age | 0 | 2 | 4 | 8 | 16 |
 |---|---|---|---|---|---|
-| Dated age, c = 10 | 0.03 | 2.06 | 4.06 | 8.34 | 12.53 |
+| Dated age, c = 10 | 0.03 | 2.06 | 4.06 | 8.34 | none |
 | Dated age, c = 100 | −0.00 | 2.00 | 4.01 | 8.01 | 16.03 |
-| Clean twin (should be none) | none | none | none | none | **4.10** |
+| Clean twin (should be none) | none | none | none | none | none |
+
+- Before the threshold, age 16 gave 12.53 at c = 10 and a false 4.10 on the clean twin.
+
+**Threshold check, 19 Dec 2026.** Same toy GPT, β2 = 0.95, 20 trunks per set (10 seeds, spike at step 60 or 200), dense spikes. T was
+chosen on seeds 100 to 109, where the smaller excess of a clean state reached 1.40 at most. It was then scored once on seeds 1000 to
+1009, where that figure was 0.93:
+
+| Held-out seeds | No threshold | T = 2 |
+|---|---|---|
+| Clean states given a false date | **86 of 200** | **0 of 200** |
+| Spiked states dated (c of 10 to 100, ages 0 to 20) | 539 of 540 | 486 of 540 |
+| Dates wrong by more than 2 steps | 29 | 2 |
+| Median error, in steps | 0.09 | 0.07 |
+
+| Trunks dated, of 20 | age 0 | 4 | 8 | 12 | 16 | 20 | 24 |
+|---|---|---|---|---|---|---|---|
+| c = 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| c = 10 | 20 | 20 | 20 | 6 | 1 | 0 | 0 |
+| c = 30 | 20 | 20 | 20 | 20 | 20 | 19 | 1 |
+| c = 100 | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
+
+The ten clean states of one trunk are not independent, so 0 of 200 is closer to 0 of 20. T = 2 is a toy-GPT number, and β2 = 0.999
+was tried on simulated noise only.
 
 - Blind step: step 11 at c = 10 and step 9 at c = 100, against 8.4 predicted. The shift of 2 is at the edge of the kill rule.
 - Echo peaks (kick 0.5 of the gradient), wanted at 12, 20 and 28: 32, 40, 31 for the LR pulse and 40, 32, 40 for the sign flip.
@@ -264,8 +298,8 @@ hundredths are small at this scale). *v error* is measured one step after the re
 2. Shock-null plus a momentum reset ends closer to the twin than a full reset (0.080 against 0.112). It needs no log, but here it was
    told the step of the spike; using the date from A1 instead is untested. ZClip ends closer still.
 3. Shock-null removed 82% and 98% of the v error, which passes its 70% rule. Used alone it does harm, like a v reset.
-4. Isochron dating works on this GPT up to age 8. The false date on a clean run meets the second half of its kill rule, so it needs a
-   threshold on how much excess counts as a spike before the proxy test.
+4. Isochron dating works on this GPT for large, recent spikes. With the threshold, held-out clean states no longer get a date, so the
+   second half of its kill rule passes here. A spike 3 times the gradient norm is never dated.
 5. Refocusing fails its own rule here. The rule is written for the proxy, so this is a warning and not the final verdict.
 
 These numbers are from a model far too small to rank methods. The proxy comparison needs a GPU session:
@@ -285,7 +319,7 @@ healed run still holds damage. Job C moves to another optimizer. RML undo is the
 | Order | Work | Where in PLAN_V8 | Needs | Stop if |
 |---|---|---|---|---|
 | 0 | prereg-v3 runs as frozen. Nothing here changes it | P1 | Jasraj's go-ahead | |
-| 1 | Add an excess threshold to the date, then date saved spiked snapshots blind | P1, ICML 2027, exploratory | A few gradient passes per snapshot | A1 kill rule |
+| 1 | Set the threshold T on the proxy's clean snapshots, then date saved spiked snapshots blind | P1, ICML 2027, exploratory | A few gradient passes per snapshot | A1 kill rule |
 | 2 | Blind step from the dose sweep's m and v | P1, ICML 2027, exploratory | Saved states at several ages, else one short fork per dose | A2 kill rule |
 | 3 | Head-to-head on the proxy, with shock-null + m reset as the log-free repair | P1, ICML 2027, exploratory | 1 trunk of 1,000 steps, and 12 forks of 300 steps per dose | Loses to ZClip and to the m and v reset |
 | 4 | Echo at p = 6, 10, 14 | P1, ICML 2027, exploratory | 24 short forks | B1 kill rule; then drop it |

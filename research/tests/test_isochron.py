@@ -38,9 +38,25 @@ def test_blind_age_values():
 
 @pytest.mark.parametrize("b2", [0.95, 0.999])
 def test_the_checkpoint_gives_the_age_of_the_spike(b2):
-    sim, g2 = _sim(50.0, b2, 24), _fresh()
+    # 100 sigma, because at b2 = 0.999 a smaller spike leaves too little in v to pass MIN_EXCESS.
+    sim, g2 = _sim(100.0, b2, 24), _fresh()
     for age in (0, 2, 4, 8, 16, 24):
         assert abs(iso.date(*sim[age][:2], g2, B1, b2) - age) < 1
+
+
+def test_a_healthy_state_gets_no_date_even_when_gradients_shrink():
+    # The fresh gradients are 40% smaller than those m and v remember: both show an excess of about 0.7, and no spike.
+    m, v, _ = _sim(0.0, 0.95, 8)[8]
+    g2 = 0.6 * _fresh()
+    assert min(iso.excess(m, v, g2, B1)) > 0.5
+    assert math.isnan(iso.date(m, v, g2, B1, 0.95))
+    assert not math.isnan(iso.date(m, v, g2, B1, 0.95, min_excess=0))  # what the threshold is there to stop
+
+
+def test_a_small_spike_is_dated_while_fresh_and_then_not_at_all():
+    sim, g2 = _sim(10.0, 0.95, 16), _fresh()
+    assert abs(iso.date(*sim[0][:2], g2, B1, 0.95)) < 1 and abs(iso.date(*sim[2][:2], g2, B1, 0.95) - 2) < 1
+    assert all(math.isnan(iso.date(*sim[t][:2], g2, B1, 0.95)) for t in (12, 16))
 
 
 @pytest.mark.parametrize("b2", [0.95, 0.999])

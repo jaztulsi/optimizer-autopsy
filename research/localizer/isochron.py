@@ -8,6 +8,10 @@ independent zero-mean noise. A real model breaks that in part: check the clean t
 
 import math
 
+# ponytail: one constant. On 200 clean states of 1-layer toy GPTs (beta2 = 0.95) the smaller of the two excesses never
+# passed 1.4, so 2 leaves a margin. A real model needs its own number, read from its own clean checkpoints.
+MIN_EXCESS = 2.0
+
 
 def kappa(b1):
     return (1 - b1) / (1 + b1)
@@ -23,13 +27,21 @@ def blind_age(b1, b2):
     return math.log(kappa(b1) / ratio(0, b1, b2)) / math.log(b1**2 / b2)
 
 
-def date(m, v, g2, b1, b2):
-    """Age in steps from a checkpoint's (m, v) and g2, the mean squared gradient of a few fresh batches. NaN when
-    there is no excess in both m and v, which is the answer expected for a healthy state."""
-    dm, dv = float((m**2 - kappa(b1) * g2).sum()), float((v - g2).sum())
-    if not (dm > 0 and dv > 0):
+def excess(m, v, g2, b1):
+    """How far m^2 and v stand above their healthy levels, in units of those levels. Near 0 on a healthy state but not
+    at 0: gradients drift during training, so a clean run shows some excess too."""
+    s = g2.sum()
+    return float((m**2).sum() / (kappa(b1) * s)) - 1, float(v.sum() / s) - 1
+
+
+def date(m, v, g2, b1, b2, min_excess=MIN_EXCESS):
+    """Age in steps from a checkpoint's (m, v) and g2, the mean squared gradient of a few fresh batches. NaN unless
+    m^2 and v both exceed their healthy level by `min_excess` times that level. NaN means "no spike that can be dated",
+    which a healthy state gives, and so does a spike that is too small or too old."""
+    em, ev = excess(m, v, g2, b1)
+    if not (em > min_excess and ev > min_excess):
         return math.nan
-    return math.log(dm / dv / ratio(0, b1, b2)) / math.log(b1**2 / b2)
+    return math.log(kappa(b1) * em / ev / ratio(0, b1, b2)) / math.log(b1**2 / b2)
 
 
 def shock_null(m, v, age, b1, b2):

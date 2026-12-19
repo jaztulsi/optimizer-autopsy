@@ -50,6 +50,12 @@ def test_every_arm_meets_the_spike_and_acts(results):
             assert name == "B0" or arm["losses"] != b0, name
 
 
+def test_the_clean_twin_gets_no_date_and_a_fresh_spike_does(results):
+    for r in results[0].values():
+        assert all(math.isnan(x) for x in r["arms"]["B*"]["date"].values())
+        assert all(abs(r["arms"]["B0"]["date"][t] - t) < 1 for t in (0, 2, 4))
+
+
 def test_undo_and_shock_null_clean_v(results):
     arms = results[0][100.0]["arms"]
     v = {n: next(iter(r["dist"].values()))[2] for n, r in arms.items()}  # v error one step after the repair
