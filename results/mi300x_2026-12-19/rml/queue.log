@@ -1,0 +1,14 @@
+=== session 1 start 2026-12-20T05:09:32Z code ee7d5b0
+kill1_repeat_ngram_inj1000 start 05:09:32
+kill1_hard_rows_inj1000 start 05:09:32
+kill1_repeat_ngram_inj1000 done 05:15:46
+x4_inj1000 start 05:15:46
+kill1_hard_rows_inj1000 done 05:16:28
+kill1_repeat_ngram_inj1800 start 05:16:28
+kill1_repeat_ngram_inj1800 done 05:19:28
+kill1_hard_rows_inj1800 start 05:19:28
+x4_inj1000 done 05:19:28
+x4_inj1800 start 05:19:29
+kill1_hard_rows_inj1800 done 05:21:29
+x4_inj1800 done 05:24:06
+ALL_DONE 2026-12-20T05:24:06Z

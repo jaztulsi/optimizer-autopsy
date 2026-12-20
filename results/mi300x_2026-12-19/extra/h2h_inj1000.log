@@ -1,0 +1,29 @@
+fork determinism GATE OK on cuda: 300 steps, noop-vs-noop max|Δ|=0
+fork determinism GATE OK on cuda: 300 steps, noop-vs-noop max|Δ|=0
+c=10
+                 B* gap=+0.0000 after w/m/v=0/0/0 end w=0
+                 B0 gap=+1.7183 after w/m/v=0.00236/4.41/1.42 end w=0.1482
+              ZClip gap=+0.3759 after w/m/v=0.00221/0.502/0.0953 end w=0.1195
+               SPAM gap=+1.6915 after w/m/v=0.00225/4.01/1.38 end w=0.04227
+            v_reset gap=+118690.3848 after w/m/v=20.4/4.41/0.993 end w=111.8
+           mv_reset gap=+3.1992 after w/m/v=0.00159/0.869/0.993 end w=0.02964
+           RML_undo gap=+0.3917 after w/m/v=0.00128/0.213/0.0339 end w=0.01097
+         shock_null gap=+13097.2606 after w/m/v=14.4/4.41/0.346 end w=119
+      shock_null_m0 gap=+1.9178 after w/m/v=0.00166/0.869/0.346 end w=0.06114
+ refocus_cut_ORACLE gap=+1.6154 after w/m/v=0.00236/4.41/1.42 end w=0.1478
+gate 0.0 blind step 13 predicted 8.37
+dates B0 {0: 0.5045060013768446, 2: 2.2781271206538625, 4: 4.316065702611366, 8: 8.45890192659417, 16: nan} clean {0: nan, 2: nan, 4: nan, 8: nan, 16: nan}
+c=100
+                 B* gap=+0.0000 after w/m/v=0/0/0 end w=0
+                 B0 gap=+7.4575 after w/m/v=0.00245/44.1/141 end w=0.1589
+              ZClip gap=+0.4760 after w/m/v=0.00221/0.52/0.0908 end w=0.1198
+               SPAM gap=+6.3805 after w/m/v=0.00233/22.3/38.2 end w=0.04451
+            v_reset gap=+1557245.8037 after w/m/v=210/44.1/0.97 end w=1300
+           mv_reset gap=+3.5024 after w/m/v=0.00163/0.817/0.97 end w=0.02955
+           RML_undo gap=+0.6067 after w/m/v=0.00148/0.391/0.0341 end w=0.03492
+         shock_null gap=+343470.2859 after w/m/v=149/44.1/2.78 end w=920.3
+      shock_null_m0 gap=+3.2954 after w/m/v=0.00171/0.817/2.78 end w=0.07856
+ refocus_cut_ORACLE gap=+7.1990 after w/m/v=0.00245/44.1/141 end w=0.1586
+gate 0.0 blind step 13 predicted 8.37
+dates B0 {0: 0.004855587918594468, 2: 2.00451636125335, 4: 4.001918065949145, 8: 7.9982647248900225, 16: 15.984514598790893} clean {0: nan, 2: nan, 4: nan, 8: nan, 16: nan}
+{'lr_pulse': {6: 14, 10: 20, 14: 32}, 'flip': {6: 26, 10: 26, 14: 31}}

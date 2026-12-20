@@ -1,0 +1,23 @@
+GPU: AMD Instinct MI300X VF
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] B0: val@end=2.842341756820679 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] B*: val@end=2.8407933139801025 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] Bg: val@end=2.8521538162231446 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] Bs: val@end=2.847787199020386 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] Bskipstep_det: val@end=2.8451987648010255 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] Brollback: val@end=2.84283483505249 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] Brollback_k: val@end=2.848137788772583 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] Bskipstep: val@end=2.839264259338379 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] Bvreset: val@end=4.09908088684082 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] Bspam: val@end=2.845434684753418 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] Bspam_clip: val@end=2.8425256061553954 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] Bspam_reset: val@end=2.845205249786377 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] Bzclip: val@end=2.842341728210449 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] Badagc: val@end=2.857381429672241 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] RML@3: val@end=2.8443271350860595 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] RML-cool@3: val@end=2.8420146083831788 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] RML-sel@3: val@end=2.844139051437378 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] RML2: val@end=2.8498916149139406 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] RML2@win: val@end=2.8405371379852293 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] CWB@3: val@end=2.8466946411132814 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair] RML-w@3: val@end=2.8448328495025637 survival=1
+/shared-docker/oa/ckpt/extra/kind_repeat_ngram_s1_inj1800/repeat_ngram_w1_inj1800_seed1_b0.9-0.95_repair.json

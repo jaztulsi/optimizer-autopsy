@@ -1,0 +1,11 @@
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/lr_bump-i480-s1/lr_bump-i480-s1_t481.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/lr_bump-i480-s1/lr_bump-i480-s1_normal360.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/lr_bump-i480-s1/lr_bump-i480-s1_normal380.json  selected=['transformer.wte.weight']
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/lr_bump-i480-s1/lr_bump-i480-s1_normal400.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/lr_bump-i480-s1/lr_bump-i480-s1_normal420.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/lr_bump-i480-s1/lr_bump-i480-s1_normal440.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/lr_bump-i480-s1/lr_bump-i480-s1_normal460.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/lr_bump-i480-s1/localize_report.json
+             psi_k: spike-vs-normal AUC = 1.0  (1 spikes, 6 normal)
+         max_score: spike-vs-normal AUC = 0.0  (1 spikes, 6 normal)
+   max_drift_ratio: spike-vs-normal AUC = 0.0  (1 spikes, 6 normal)

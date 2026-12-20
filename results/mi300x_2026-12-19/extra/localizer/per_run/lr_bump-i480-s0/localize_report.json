@@ -1,0 +1,156 @@
+{
+  "runs": [
+    "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s0"
+  ],
+  "args": {
+    "run": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s0",
+    "battery": null,
+    "out": "/shared-docker/oa/ckpt/extra/localizer/per_run/lr_bump-i480-s0",
+    "k": 5,
+    "k_select": 5,
+    "groups": "tensor",
+    "probe": 4,
+    "micro": 4,
+    "min_steps": 3,
+    "mem_gb": 6.0,
+    "no_eig": false,
+    "no_normals": false
+  },
+  "rows": [
+    {
+      "t": 481,
+      "max_drift_ratio": 0.911597195349384,
+      "max_score": 0.911597195349384,
+      "psi_k": 0.0002577656102804829,
+      "n_selected": 0,
+      "selected": [],
+      "label": "spike",
+      "seed": 0,
+      "kind": "lr_bump",
+      "run_id": "lr_bump-i480-s0"
+    },
+    {
+      "t": 360,
+      "max_drift_ratio": 0.9739959508433891,
+      "max_score": 0.9739959508433891,
+      "psi_k": 0.00010452227698657923,
+      "n_selected": 0,
+      "selected": [],
+      "label": "normal",
+      "seed": 0,
+      "kind": "lr_bump",
+      "run_id": "lr_bump-i480-s0"
+    },
+    {
+      "t": 380,
+      "max_drift_ratio": 0.998352039999877,
+      "max_score": 0.998352039999877,
+      "psi_k": 5.672122452923727e-05,
+      "n_selected": 0,
+      "selected": [],
+      "label": "normal",
+      "seed": 0,
+      "kind": "lr_bump",
+      "run_id": "lr_bump-i480-s0"
+    },
+    {
+      "t": 400,
+      "max_drift_ratio": 0.9700488526507597,
+      "max_score": 21.314124929111912,
+      "psi_k": 0.00013827136318389128,
+      "n_selected": 0,
+      "selected": [],
+      "label": "normal",
+      "seed": 0,
+      "kind": "lr_bump",
+      "run_id": "lr_bump-i480-s0"
+    },
+    {
+      "t": 420,
+      "max_drift_ratio": 0.9815380094346972,
+      "max_score": 0.9815380094346972,
+      "psi_k": 9.406353695034368e-05,
+      "n_selected": 0,
+      "selected": [],
+      "label": "normal",
+      "seed": 0,
+      "kind": "lr_bump",
+      "run_id": "lr_bump-i480-s0"
+    },
+    {
+      "t": 440,
+      "max_drift_ratio": 1.0084222268940197,
+      "max_score": 1.0084222268940197,
+      "psi_k": 7.781291413424177e-05,
+      "n_selected": 1,
+      "selected": [
+        "transformer.wte.weight"
+      ],
+      "label": "normal",
+      "seed": 0,
+      "kind": "lr_bump",
+      "run_id": "lr_bump-i480-s0"
+    },
+    {
+      "t": 460,
+      "max_drift_ratio": 0.9365736995789687,
+      "max_score": 20.59358401628565,
+      "psi_k": 5.811330365592893e-05,
+      "n_selected": 0,
+      "selected": [],
+      "label": "normal",
+      "seed": 0,
+      "kind": "lr_bump",
+      "run_id": "lr_bump-i480-s0"
+    }
+  ],
+  "n_rows": 7,
+  "separation": {
+    "psi_k": {
+      "stat": "psi_k",
+      "auc": 1.0,
+      "n_spike": 1,
+      "n_normal": 6,
+      "per_seed": {
+        "0": {
+          "auc": 1.0,
+          "n_spike": 1,
+          "n_normal": 6
+        }
+      }
+    },
+    "max_score": {
+      "stat": "max_score",
+      "auc": 0.0,
+      "n_spike": 1,
+      "n_normal": 6,
+      "per_seed": {
+        "0": {
+          "auc": 0.0,
+          "n_spike": 1,
+          "n_normal": 6
+        }
+      }
+    },
+    "max_drift_ratio": {
+      "stat": "max_drift_ratio",
+      "auc": 0.0,
+      "n_spike": 1,
+      "n_normal": 6,
+      "per_seed": {
+        "0": {
+          "auc": 0.0,
+          "n_spike": 1,
+          "n_normal": 6
+        }
+      }
+    }
+  },
+  "selection_agreement": {
+    "lr_bump": {
+      "n_spikes": 1,
+      "mean_jaccard": null,
+      "empty_selections": 1
+    }
+  }
+}

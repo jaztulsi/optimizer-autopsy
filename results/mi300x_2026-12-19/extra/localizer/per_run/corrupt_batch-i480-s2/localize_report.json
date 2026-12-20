@@ -1,0 +1,156 @@
+{
+  "runs": [
+    "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2"
+  ],
+  "args": {
+    "run": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2",
+    "battery": null,
+    "out": "/shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i480-s2",
+    "k": 5,
+    "k_select": 5,
+    "groups": "tensor",
+    "probe": 4,
+    "micro": 4,
+    "min_steps": 3,
+    "mem_gb": 6.0,
+    "no_eig": false,
+    "no_normals": false
+  },
+  "rows": [
+    {
+      "t": 480,
+      "max_drift_ratio": 0.9039336405359792,
+      "max_score": 0.9039336405359792,
+      "psi_k": 2.9069054878257424e-05,
+      "n_selected": 0,
+      "selected": [],
+      "label": "spike",
+      "seed": 2,
+      "kind": "corrupt_batch",
+      "run_id": "corrupt_batch-i480-s2"
+    },
+    {
+      "t": 360,
+      "max_drift_ratio": 0.962732430950653,
+      "max_score": 0.962732430950653,
+      "psi_k": 6.501089703696737e-05,
+      "n_selected": 0,
+      "selected": [],
+      "label": "normal",
+      "seed": 2,
+      "kind": "corrupt_batch",
+      "run_id": "corrupt_batch-i480-s2"
+    },
+    {
+      "t": 380,
+      "max_drift_ratio": 1.0053644416466647,
+      "max_score": 1.0053644416466647,
+      "psi_k": 3.0514565569248267e-05,
+      "n_selected": 1,
+      "selected": [
+        "transformer.wte.weight"
+      ],
+      "label": "normal",
+      "seed": 2,
+      "kind": "corrupt_batch",
+      "run_id": "corrupt_batch-i480-s2"
+    },
+    {
+      "t": 400,
+      "max_drift_ratio": 0.9733327990264558,
+      "max_score": 0.9733327990264558,
+      "psi_k": 2.2270018235154972e-05,
+      "n_selected": 0,
+      "selected": [],
+      "label": "normal",
+      "seed": 2,
+      "kind": "corrupt_batch",
+      "run_id": "corrupt_batch-i480-s2"
+    },
+    {
+      "t": 420,
+      "max_drift_ratio": 0.9864449067543648,
+      "max_score": 0.9864449067543648,
+      "psi_k": 7.14228947740609e-05,
+      "n_selected": 0,
+      "selected": [],
+      "label": "normal",
+      "seed": 2,
+      "kind": "corrupt_batch",
+      "run_id": "corrupt_batch-i480-s2"
+    },
+    {
+      "t": 440,
+      "max_drift_ratio": 0.9997067840195134,
+      "max_score": 0.9997067840195134,
+      "psi_k": 7.449722276643501e-05,
+      "n_selected": 0,
+      "selected": [],
+      "label": "normal",
+      "seed": 2,
+      "kind": "corrupt_batch",
+      "run_id": "corrupt_batch-i480-s2"
+    },
+    {
+      "t": 460,
+      "max_drift_ratio": 0.9314288591560778,
+      "max_score": 0.9314288591560778,
+      "psi_k": 2.5965092648564825e-05,
+      "n_selected": 0,
+      "selected": [],
+      "label": "normal",
+      "seed": 2,
+      "kind": "corrupt_batch",
+      "run_id": "corrupt_batch-i480-s2"
+    }
+  ],
+  "n_rows": 7,
+  "separation": {
+    "psi_k": {
+      "stat": "psi_k",
+      "auc": 0.3333333333333333,
+      "n_spike": 1,
+      "n_normal": 6,
+      "per_seed": {
+        "2": {
+          "auc": 0.3333333333333333,
+          "n_spike": 1,
+          "n_normal": 6
+        }
+      }
+    },
+    "max_score": {
+      "stat": "max_score",
+      "auc": 0.0,
+      "n_spike": 1,
+      "n_normal": 6,
+      "per_seed": {
+        "2": {
+          "auc": 0.0,
+          "n_spike": 1,
+          "n_normal": 6
+        }
+      }
+    },
+    "max_drift_ratio": {
+      "stat": "max_drift_ratio",
+      "auc": 0.0,
+      "n_spike": 1,
+      "n_normal": 6,
+      "per_seed": {
+        "2": {
+          "auc": 0.0,
+          "n_spike": 1,
+          "n_normal": 6
+        }
+      }
+    }
+  },
+  "selection_agreement": {
+    "corrupt_batch": {
+      "n_spikes": 1,
+      "mean_jaccard": null,
+      "empty_selections": 1
+    }
+  }
+}

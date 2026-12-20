@@ -1,0 +1,4 @@
+GPU: AMD Instinct MI300X VF
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_appeal] B*: val@end=2.8407933139801025 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_appeal] B0: val@end=2.8390561866760256 survival=1
+/shared-docker/oa/ckpt/rml/kill1_hard_rows_inj1800/hard_rows_w1_inj1800_seed1_b0.9-0.95_appeal.json

@@ -1,0 +1,21 @@
+GPU: AMD Instinct MI300X VF
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] B0: val@end=2.7573162174224852 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] B*: val@end=2.756731367111206 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] Bg: val@end=2.6269443607330323 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] Bs: val@end=2.8492260551452637 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] Bskipstep_det: val@end=2.7577407646179197 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] Brollback: val@end=2.7577399444580077 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] Brollback_k: val@end=2.765419454574585 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] Bskipstep: val@end=2.7574139499664305 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] Bvreset: val@end=3.529657049179077 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] Bspam: val@end=2.7086892318725586 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] Bspam_clip: val@end=2.757266502380371 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] Bspam_reset: val@end=2.7079392433166505 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] Bzclip: val@end=2.757316198348999 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] Badagc: val@end=2.849807300567627 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] RML@3: val@end=2.7570642185211183 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] RML-cool@3: val@end=2.757058610916138 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] RML-sel@3: val@end=2.7570180034637453 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] RML2: val@end=2.7575668716430664 survival=1
+[corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair] RML2@win: val@end=2.7573210430145263 survival=1
+/shared-docker/oa/ckpt/prereg_v3/s2_b2_0.999_repair/corrupt_batch_w1_inj1000_seed2_b0.9-0.999_repair.json

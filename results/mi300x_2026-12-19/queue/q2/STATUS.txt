@@ -1,0 +1,8 @@
+checked   2026-12-20T06:55:24Z   GPU 100%
+prereg    55 of 55 done   finished: yes
+later     23 done   finished: parked
+important 5 of 10 done   finished: no
+crashes   
+refused   
+restarts  0
+need      TOO SLOW muon_inj1000: over 90 min (nothing like it to compare with);SAVES NOTHING muon_inj1000: no new result or log line for over 45 min, a crash would lose that work

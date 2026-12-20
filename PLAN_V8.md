@@ -821,6 +821,22 @@ n = 5 (6–8 h) or Pythia-160M (≈ 4 h) would have to displace something on tha
 
 ---
 
+### 8.4 · Planned spikes (main test line, added 2026-12-18 at Jasraj's request)
+
+Jasraj: "let's add this as one of our main test points". **Question:** can a spike caused on purpose, with Adam's memory
+repaired afterwards, beat reaching the same learning rate smoothly? Spec: `docs/research/spec_clean_kick.md`; prior work:
+`docs/research/cycle_2_planned_spikes.md`. Stages, each gated on the one before: 0 find the spike threshold; 1 kick +
+repair against smooth LR; 2 kick, repair, then a higher LR, against warmup; 3 three seeds.
+**Status:** exploratory. Not part of prereg-v3, which is frozen. A claim in the paper needs its own tagged
+preregistration before stage 3. Jasraj approved coding and one seed. Seed 1 ran on 20 Dec (UTC):
+its own log says "no" in all four cells, and nobody has checked that result yet. On 18 Dec Jasraj also
+approved two added checks (spec revision 3): a beta1 dip as the spike in stage 0, and stage 1 repeated at beta2 = 0.999.
+On 19 Dec Jasraj approved three more for one seed (spec revision 4): the two-knob test, the ringdown meter and the
+plus/minus twins. Later that day Jasraj added the swap ceiling and
+old-memory arms (revision 5). The shaped pulse and the tap early-warning test are not approved. **Full plan, with novelty checks:**
+`docs/research/planned_spikes_research_plan.md`.
+Odds are judged low to modest, and a null is reported as a limitation. It does not take GPU time from prereg-v3 or the RML block.
+
 ## 9 · Implementation
 
 ### 9.1 Layout (new code; nothing is scaffolded until it's written for real)
@@ -1056,6 +1072,22 @@ back on 2026-11-10, so each GPU week below starts when the next session is booke
 | **Dec 21–27** | reserve | Read draft 1. Reruns only if a result needs one | Check every repair and baseline number against the results files | Check every statistic against the results files | Draft 2 from everyone's comments | Check every attribution number against the results files | Every number traced to a results file |
 | **Dec 28–31** | 0 | Final scope check. Bring the plan, status page and instrument release up to date | Confirm baselines and repair reproduce from the repo | Confirm the statistics reproduce from the repo | Complete draft. All figures rebuilt from the final results | `attribution.py` merged with its tests and a usage note | **Results frozen; complete paper draft** |
 
+**Update 2026-12-06: the GPU weeks slipped.** Nothing has run on the MI300X since 2026-11-10 [V], so none of the GPU work
+in the Nov 23–29 and Nov 30–Dec 6 rows is done. The session recorded as booked on Nov 20 was
+arranged with Avneh directly (Jasraj); the Exea dashboard showed 0 bookings on 2026-12-06 [V]. The repo URL and the
+token were saved there that day, but the site lists no days to book (its page ends at Oct 7) [V]. The ledger is
+unchanged. New dates for the GPU work *(proposed)*, if the first session runs this week:
+
+| Week | GPU | What runs | What doesn't wait for it |
+|---|---|---|---|
+| **Dec 7–13** | ≈ 8.35 h, at least 3 daily 3 h windows | G0, the curvature check, E1, E2, β1 arms, E3 | Figs 1–3 on prereg-v2 data, method section, related work, the stress-bed comparators, the rest of `test_stats.py` |
+| **Dec 14–20** | ≈ 4.0 h, at least 2 windows | RML-3 kill test, X4, the stress bed | prereg-v3 scored (`analysis/prereg_v3.py`, PR #57), instrument and theory sections |
+| **Dec 21–27** | reserve | reruns only if a result needs one | Results section, draft 1, G4 and G5 read |
+| **Dec 28–31** | 0 | nothing | Every number checked against the results files; draft 2; results frozen |
+
+That is a one-week slip, taken out of the writing weeks. **Cutoff *(proposed; Jasraj decides)*:** if no session has run by
+Sunday Dec 13, the §4 GPU-delay rule applies. Read strictly it already does, since the GPU had not arrived by Dec 1.
+
 **GPU ledger (2026-11-16):** about 5.1 h used [V], so 14.9 h remain. Proposed split [I]: G0 0.2 h + prereg-v3 core
 7.9 h (E1 4.3, E2 2.6, β1 0.5, E3 0.5) + RML block 4.0 h (RML-3 kill test 0.2, X4 0.5, stress bed 3.3) + reserve
 2.8 h = 14.9 h. The estimates use prereg-v3's rate of about 100,000 fork-steps per hour, and each session still needs
@@ -1065,6 +1097,10 @@ and only if Jasraj prices them after E1. **2026-11-24:** Avyank's curvature chec
 queued in `exea.md`'s START for the next session, capped at 0.25 h from the reserve (2.8 → 2.55 h). The next spike
 capture, still unpriced, keeps about 20 normal steps per run for the localizer's thresholds (Avyank's request; capture's
 default `n_normal` is 6). At 20 steps apart only 7 fit before the site-160 fork, so that site needs closer spacing.
+**2026-12-06, that capture's size:** `capture --battery` is 20 runs and 7,600 training steps, about 0.1 h at the rate
+above plus 20 process starts [I]. `localize_run --battery` on its output can't be priced until the curvature check has
+timed the eigensolve. At 20 normal steps the snapshots come to roughly 80 GB [I], too big for git, so both must run on the
+same machine. Neither is queued. They would come from the reserve, after E1, on Jasraj's go-ahead.
 
 **What this leaves out:** prereg-v3 Extension A (step 160, 3.4 h), RML-2's X1 stall law (3 h; E2's β2 = 0.99 arm
 covers part of it) and X3 forecast (2 h; R-F6's damage triage, Appendix A.3.1, reuses its model on prereg-v3's dose arms
