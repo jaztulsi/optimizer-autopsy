@@ -18,15 +18,15 @@ P4's second half passed only just (p = 0.0234 against 0.025, with one seed of th
 
 One-sided α = 0.025. The exact test's smallest possible p with seven seeds is 0.0078.
 
-| ID | Prediction | Mean over seeds | Test | Verdict |
-|---|---|---|---|---|
-| P1 | No lasting damage from the real spike | +0.00044 | 95% interval [−0.00102, +0.00191], inside ±0.01 | **Pass** |
-| P5 | Clearing `v` does harm | +0.148 beyond the 0.01 margin | p = 0.0078 | **Pass** |
-| P2 | Undoing `v` alone is worse than nothing | +0.0190 (worst of 4 cells) | p = 0.0078 | **Pass** |
-| P3a | `v` cancels over half of `m`'s damage (π(10) − 0.5) | +0.304 | p = 0.0078 | **Pass** |
-| P3b | More so at the higher dose (π(30) − π(10)) | +0.084 | p = 0.0078 | **Pass** |
-| P4a | `m`'s damage grows like dose squared (slope) | 2.08 | 95% interval [1.98, 2.18], inside [1.5, 2.5] | **Pass** |
-| P4b | The total grows slower than dose (1 − slope) | +0.213 | p = 0.0234 | **Pass, only just** |
+| ID | Prediction | Mean over seeds | 95% bootstrap interval | Test | Verdict |
+|---|---|---|---|---|---|
+| P1 | No lasting damage from the real spike | +0.00044 | [−0.00087, +0.00136] | 95% interval [−0.00102, +0.00191], inside ±0.01 | **Pass** |
+| P5 | Clearing `v` does harm | +0.148 beyond the 0.01 margin | [+0.114, +0.180] | p = 0.0078 | **Pass** |
+| P2 | Undoing `v` alone is worse than nothing | +0.0190 (worst of 4 cells) | [+0.0151, +0.0227] | p = 0.0078 | **Pass** |
+| P3a | `v` cancels over half of `m`'s damage (π(10) − 0.5) | +0.304 | [+0.251, +0.327] | p = 0.0078 | **Pass** |
+| P3b | More so at the higher dose (π(30) − π(10)) | +0.084 | [+0.061, +0.099] | p = 0.0078 | **Pass** |
+| P4a | `m`'s damage grows like dose squared (slope) | 2.08 | [2.01, 2.15] | 95% interval [1.98, 2.18], inside [1.5, 2.5] | **Pass** |
+| P4b | The total grows slower than dose (1 − slope) | +0.213 | [+0.025, +0.316] | p = 0.0234 | **Pass, only just** |
 
 | Per seed | s1 | s2 | s3 | s4 | s5 | s6 | s7 |
 |---|---|---|---|---|---|---|---|
@@ -38,7 +38,8 @@ One-sided α = 0.025. The exact test's smallest possible p with seven seeds is 0
 | P4a | 2.056 | 2.245 | 2.024 | 2.137 | 2.056 | 2.148 | 1.910 |
 | P4b | +0.119 | +0.276 | +0.356 | +0.255 | +0.436 | −0.181 | +0.227 |
 
-In seed 6 the total damage grew faster than the dose at one step or both, so P4b rests on the other six seeds.
+In seed 6 the total damage grew faster than the dose at step 1800 (slope 1.18; 0.74 at step 1000), so P4b
+rests on the other six seeds.
 
 ## Effects (val loss at step 1999 − clean run, nats, mean over 7 seeds)
 
@@ -51,8 +52,8 @@ In seed 6 the total damage grew faster than the dose at one step or both, so P4b
 | | 10 | +0.01109 | +0.00488 | +0.04799 | −0.00013 | +0.02484 |
 | | 30 | +0.02341 | +0.00899 | +0.70262 | −0.00005 | +0.06947 |
 
-"None" is the planted arm `Px<c>`. At c = 1 it equals the real spike B0 in every seed. Undoing both `m` and `v` at the
-spike step (an oracle, with the clean gradient known) removes nearly all the damage at c = 10 and 30.
+"None" is the planted arm `Px<c>`. At c = 1 it matches the real spike B0 to within 1e-6 nats in every seed. Undoing both
+`m` and `v` at the spike step (an oracle, with the clean gradient known) removes nearly all the damage at c = 10 and 30.
 
 ## Secondary (no pass or fail weight)
 
@@ -112,7 +113,7 @@ SPAM and AdaGC ran with default settings and were not tuned here. No arm tests p
 
 The 1-ulp floor is tiny: median SD 2.3e-8 nats, largest wobble 4.3e-5 (seed 4, step 1000). No arm is "within chaos", so
 passing that floor says little. v2 measured ordinary data-order variation at SD 0.0047 nats (seed 0, step 1800 only). In
-that unit the c = 10 damage is about 2.4σ and the c = 30 damage about 5σ; the real spike's is about 0.1σ.
+that unit the c = 10 damage is about 2.4σ and the c = 30 damage about 4.5 to 5σ; the real spike's is about 0.1σ.
 
 ## Checks
 
