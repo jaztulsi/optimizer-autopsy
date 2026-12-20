@@ -116,7 +116,7 @@ that unit the c = 10 damage is about 2.4σ and the c = 30 damage about 5σ; the 
 
 ## Checks
 
-- **Scored twice.** The scorer is `research/analysis/prereg_v3.py` (md5 `1b29b86c…`, not yet committed). A separate
+- **Scored twice.** The scorer is `research/analysis/prereg_v3.py` (md5 `1b29b86c…`). A separate
   script, `score_v3/rescore.py`, shares no code with it. All 7 per-seed values agree within 1e-9 for P1 to P5 and S3,
   and every verdict is the same.
 - **Runs.** 55 jobs, 0 failed. The second script checked 49 run folders (commit, clean tree, flags against the plan,
