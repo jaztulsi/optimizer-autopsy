@@ -1,0 +1,12 @@
+GPU: AMD Instinct MI300X VF
+[chaos_w1_inj1800_seed1_b0.9-0.95_chaos] B*: val@end=2.8407933139801025 survival=1
+[chaos_w1_inj1800_seed1_b0.9-0.95_chaos] Pl_0: val@end=2.8407933139801025 survival=1
+[chaos_w1_inj1800_seed1_b0.9-0.95_chaos] Pl_w#0: val@end=2.840793333053589 survival=1
+[chaos_w1_inj1800_seed1_b0.9-0.95_chaos] Pl_w#1: val@end=2.8407933139801025 survival=1
+[chaos_w1_inj1800_seed1_b0.9-0.95_chaos] Pl_w#2: val@end=2.840793285369873 survival=1
+[chaos_w1_inj1800_seed1_b0.9-0.95_chaos] Pl_w#3: val@end=2.8407932472229005 survival=1
+[chaos_w1_inj1800_seed1_b0.9-0.95_chaos] Pl_w#4: val@end=2.840793209075928 survival=1
+[chaos_w1_inj1800_seed1_b0.9-0.95_chaos] Pl_w#5: val@end=2.840793294906616 survival=1
+[chaos_w1_inj1800_seed1_b0.9-0.95_chaos] Pl_w#6: val@end=2.8407933044433595 survival=1
+[chaos_w1_inj1800_seed1_b0.9-0.95_chaos] Pl_w#7: val@end=2.8407933044433595 survival=1
+/shared-docker/oa/ckpt/prereg_v3/s1_chaos_inj1800/chaos_w1_inj1800_seed1_b0.9-0.95_chaos.json

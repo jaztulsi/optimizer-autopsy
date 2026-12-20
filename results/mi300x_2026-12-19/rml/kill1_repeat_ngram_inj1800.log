@@ -1,0 +1,4 @@
+GPU: AMD Instinct MI300X VF
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_appeal] B*: val@end=2.8407933139801025 survival=1
+[repeat_ngram_w1_inj1800_seed1_b0.9-0.95_appeal] B0: val@end=2.842341756820679 survival=1
+/shared-docker/oa/ckpt/rml/kill1_repeat_ngram_inj1800/repeat_ngram_w1_inj1800_seed1_b0.9-0.95_appeal.json

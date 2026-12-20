@@ -1,0 +1,1 @@
+Seed 1 of E1 took 1560 s of GPU wall time, so 7 seeds would take 10920 s against the rule's 21600 s (6 h). E1 runs seeds 1-7.

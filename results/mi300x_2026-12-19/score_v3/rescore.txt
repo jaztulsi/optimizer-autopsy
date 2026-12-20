@@ -1,0 +1,40 @@
+P1 {'mean': 0.00044, 'interval': [-0.00102, 0.00191], 'pass': True}
+P5 {'mean': 0.14798, 'p': 0.00781, 'pass': True}
+P2 {'mean': 0.01896, 'p': 0.00781, 'pass': True}
+P3a {'mean': 0.30439, 'p': 0.00781, 'pass': True}
+P3b {'mean': 0.08357, 'p': 0.00781, 'pass': True}
+P4a {'mean': 2.08233, 'interval': [1.98372, 2.18094], 'pass': True}
+P4b {'mean': 0.21264, 'p': 0.02344, 'pass': True}
+S3 {'mean': 0.02313, 'p': 0.00781, 'pass': True}
+S2 pi by beta1 {'0.8': 0.8931724253504806, '0.9': 0.8771062105736717, '0.95': 0.8615024281241392}
+S1 {'pairs': 27, 'matched': 1, 'closest_ratio': 1.2513340938414161}
+S1 matched {'b2=0.95 c=1 vs b2=0.999 c=70.7': [1.2560391649159783, 2.999741936502616, 1.2040071340440068]}
+S1 mean dose {'b2=0.95 c=1': 318.6671648315974, 'b2=0.95 c=10': 27635.35848732965, 'b2=0.95 c=30': 226486.25693375609, 'b2=0.99 c=1': 3992.13032822419, 'b2=0.99 c=22.4': 3531066.0066897986, 'b2=0.99 c=67.1': 23032760.728388414, 'b2=0.999 c=1': 0.03431910316934491, 'b2=0.999 c=70.7': 254.66193752727935, 'b2=0.999 c=212': 1576.4459315280767}
+floor: median sd 2.276152805331074e-08 | biggest wobble (4.328727722180403e-05, 's4_inj1000')
+fix minus nothing, mean over 7 seeds (how many seeds it helped)
+  Bg             step 1000: -0.0000 (4/7)  step 1800: +0.0057 (0/7)
+  Bs             step 1000: +0.0010 (2/7)  step 1800: +0.0028 (2/7)
+  Bskipstep_det  step 1000: +0.0000 (4/7)  step 1800: +0.0010 (3/7)
+  Brollback      step 1000: +0.0002 (2/7)  step 1800: +0.0002 (2/7)
+  Brollback_k    step 1000: +0.0074 (0/7)  step 1800: +0.0066 (0/7)
+  Bskipstep      step 1000: -0.0014 (6/7)  step 1800: -0.0001 (4/7)
+  Bvreset        step 1000: +0.1580 (0/7)  step 1800: +1.1436 (0/7)
+  Bspam          step 1000: +0.0292 (0/7)  step 1800: +0.0034 (0/7)
+  Bspam_clip     step 1000: +0.0019 (0/7)  step 1800: +0.0002 (0/7)
+  Bspam_reset    step 1000: +0.0279 (0/7)  step 1800: +0.0031 (0/7)
+  Bzclip         step 1000: -0.0000 (4/7)  step 1800: -0.0000 (4/7)
+  Badagc         step 1000: +0.0082 (0/7)  step 1800: +0.0054 (1/7)
+  RML@3          step 1000: -0.0001 (4/7)  step 1800: -0.0004 (3/7)
+  RML-cool@3     step 1000: +0.0004 (3/7)  step 1800: +0.0033 (1/7)
+  RML-sel@3      step 1000: +0.0009 (3/7)  step 1800: -0.0003 (4/7)
+  RML2           step 1000: +0.0300 (0/7)  step 1800: +0.0087 (0/7)
+  RML2@win       step 1000: -0.0003 (3/7)  step 1800: -0.0001 (3/7)
+checked 49 folders, 0 problems
+P1: 7 of 7 per-seed values also in the first score
+P5: 7 of 7 per-seed values also in the first score
+P2: 7 of 7 per-seed values also in the first score
+P3a: 7 of 7 per-seed values also in the first score
+P3b: 7 of 7 per-seed values also in the first score
+P4a: 7 of 7 per-seed values also in the first score
+P4b: 7 of 7 per-seed values also in the first score
+S3: 7 of 7 per-seed values also in the first score

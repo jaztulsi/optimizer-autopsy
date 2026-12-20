@@ -1,0 +1,2 @@
+paused muon_inj1000 and c3cwb_s1_inj1000 01:26:24; c3cwb "seconds" field includes this pause
+resumed 01:48:06

@@ -1,0 +1,51 @@
+waiting for cost_rule.txt 22:49:58
+lane start 2026-12-19T23:13:58Z
+Seed 1 of E1 took 1560 s of GPU wall time, so 7 seeds would take 10920 s against the rule's 21600 s (6 h). E1 runs seeds 1-7.
+h2h_inj1000 start 23:13:58 vram=0% 0e3371f: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.head_to_head --cfg research/experiments/proxy/config.yaml --data /shared-docker/oa/ckpt/data/proxy --inject 1000 --steps 300 --c 10 100 --out /shared-docker/oa/ckpt/extra/h2h_inj1000/h2h_s1337.json
+iso_s1 start 23:14:43 vram=54% 0e3371f: env PYTHONPATH=. /shared-docker/oa/ckpt/venv/bin/python /shared-docker/oa/iso_calib.py --cfg research/experiments/proxy/config.yaml --data /shared-docker/oa/ckpt/data/proxy --seed 1 --out /shared-docker/oa/ckpt/extra/iso_s1/iso_s1.json
+iso_s1 done 23:28:06
+iso_s2 start 23:35:08 vram=59% 0e3371f: env PYTHONPATH=. /shared-docker/oa/ckpt/venv/bin/python /shared-docker/oa/iso_calib.py --cfg research/experiments/proxy/config.yaml --data /shared-docker/oa/ckpt/data/proxy --seed 2 --out /shared-docker/oa/ckpt/extra/iso_s2/iso_s2.json
+iso_s2 done 23:48:40
+h2h_inj1000 done 23:52:59
+iso_s3 start 23:53:14 vram=50% 0e3371f: env PYTHONPATH=. /shared-docker/oa/ckpt/venv/bin/python /shared-docker/oa/iso_calib.py --cfg research/experiments/proxy/config.yaml --data /shared-docker/oa/ckpt/data/proxy --seed 3 --out /shared-docker/oa/ckpt/extra/iso_s3/iso_s3.json
+iso_s4 start 23:55:59 vram=52% 0e3371f: env PYTHONPATH=. /shared-docker/oa/ckpt/venv/bin/python /shared-docker/oa/iso_calib.py --cfg research/experiments/proxy/config.yaml --data /shared-docker/oa/ckpt/data/proxy --seed 4 --out /shared-docker/oa/ckpt/extra/iso_s4/iso_s4.json
+iso_s3 done 00:06:17
+iso_s4 done 00:06:58
+muon_inj1000 start 00:07:04 vram=52% 0e3371f: /shared-docker/oa/ckpt/venv/bin/python -m research.repair.muon_bench --cfg research/experiments/proxy/config.yaml --data /shared-docker/oa/ckpt/data/proxy --inject 1000 --steps 300 --c 30 300 3000 --ns-steps 5 3 --out /shared-docker/oa/ckpt/extra/muon_inj1000/muon_s1337.json
+g0_inert start 00:07:49 vram=59% 1315095: sh -c G=/shared-docker/oa/ckpt/extra/g0_inert Q='/shared-docker/oa/ckpt/venv/bin/python -m research.gpu.xproc_gate'; $Q prime --out $G && $Q fork --out $G --tag a && $Q fork --out $G --tag p --probation-inert && $Q compare --out $G
+g0_inert done 00:10:16
+c3cwb_s1_inj1000 start 00:20:54 vram=59% 60fcb8f: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind corrupt_batch --seed 1 --inject-step 1000 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --c3 --out /shared-docker/oa/ckpt/extra/c3cwb_s1_inj1000
+c3cwb_s1_inj1000 done 01:52:55
+c3cwb_s1_inj1800 start 02:00:22 vram=56% 60fcb8f: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind corrupt_batch --seed 1 --inject-step 1800 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --c3 --out /shared-docker/oa/ckpt/extra/c3cwb_s1_inj1800
+c3cwb_s1_inj1800 done 02:33:10
+c3cwb_s2_inj1000 start 02:35:48 vram=59% 60fcb8f: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind corrupt_batch --seed 2 --inject-step 1000 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --c3 --out /shared-docker/oa/ckpt/extra/c3cwb_s2_inj1000
+c3cwb_s2_inj1000 done 03:41:26
+c3cwb_s2_inj1800 start 03:53:15 vram=52% 60fcb8f: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind corrupt_batch --seed 2 --inject-step 1800 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --c3 --out /shared-docker/oa/ckpt/extra/c3cwb_s2_inj1800
+c3cwb_s3_inj1000 start 03:54:20 vram=59% 60fcb8f: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind corrupt_batch --seed 3 --inject-step 1000 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --c3 --out /shared-docker/oa/ckpt/extra/c3cwb_s3_inj1000
+c3cwb_s2_inj1800 done 04:32:20
+c3cwb_s3_inj1800 start 05:07:47 vram=58% 60fcb8f: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind corrupt_batch --seed 3 --inject-step 1800 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --c3 --out /shared-docker/oa/ckpt/extra/c3cwb_s3_inj1800
+c3cwb_s3_inj1000 done 05:09:30
+rml start 05:09:32 vram=56% ee7d5b0: bash research/gpu/exea_rml_p2.sh
+clean_kick start 05:12:17 vram=56% ee7d5b0: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.clean_kick --config research/experiments/proxy/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --out /shared-docker/oa/ckpt/extra/clean_kick
+rml done 05:24:06
+h2h_inj1800 start 05:24:22 vram=29% 0e3371f: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.head_to_head --cfg research/experiments/proxy/config.yaml --data /shared-docker/oa/ckpt/data/proxy --inject 1800 --steps 300 --c 10 100 --out /shared-docker/oa/ckpt/extra/h2h_inj1800/h2h.json
+c3cwb_s3_inj1800 done 05:31:38
+muon_inj1800 start 05:31:48 vram=30% 0e3371f: /shared-docker/oa/ckpt/venv/bin/python -m research.repair.muon_bench --cfg research/experiments/proxy/config.yaml --data /shared-docker/oa/ckpt/data/proxy --inject 1800 --steps 300 --c 30 300 3000 --ns-steps 5 3 --out /shared-docker/oa/ckpt/extra/muon_inj1800/muon.json
+h2h_inj1800 done 05:44:05
+kind_repeat_ngram_s1_inj1000 start 05:44:13 vram=29% ee7d5b0: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind repeat_ngram --seed 1 --inject-step 1000 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --out /shared-docker/oa/ckpt/extra/kind_repeat_ngram_s1_inj1000
+clean_kick done 05:44:23
+kind_repeat_ngram_s1_inj1800 start 05:44:58 vram=29% ee7d5b0: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind repeat_ngram --seed 1 --inject-step 1800 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --out /shared-docker/oa/ckpt/extra/kind_repeat_ngram_s1_inj1800
+kind_repeat_ngram_s1_inj1800 done 05:52:25
+kind_hard_rows_s1_inj1000 start 05:52:43 vram=39% ee7d5b0: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind hard_rows --seed 1 --inject-step 1000 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --out /shared-docker/oa/ckpt/extra/kind_hard_rows_s1_inj1000
+kind_repeat_ngram_s1_inj1000 done 06:12:22
+kind_hard_rows_s1_inj1800 start 06:12:28 vram=43% ee7d5b0: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind hard_rows --seed 1 --inject-step 1800 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --out /shared-docker/oa/ckpt/extra/kind_hard_rows_s1_inj1800
+kind_hard_rows_s1_inj1000 done 06:20:04
+kind_lr_bump_s1_inj1000 start 06:20:13 vram=41% ee7d5b0: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind lr_bump --seed 1 --inject-step 1000 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --out /shared-docker/oa/ckpt/extra/kind_lr_bump_s1_inj1000
+kind_hard_rows_s1_inj1800 done 06:21:56
+kind_lr_bump_s1_inj1800 start 06:21:58 vram=39% ee7d5b0: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind lr_bump --seed 1 --inject-step 1800 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --out /shared-docker/oa/ckpt/extra/kind_lr_bump_s1_inj1800
+Terminated
+muon_inj1800 STOPPEDrc=143 06:33:54
+kind_lr_bump_s1_inj1800 done 06:34:21
+kind_repeat_ngram_s2_inj1000 start 06:34:23 vram=58% ee7d5b0: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.mve --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --kind repeat_ngram --seed 2 --inject-step 1000 --horizons 1,20,100,200,999 --battery repair --lag 3 --cwb --out /shared-docker/oa/ckpt/extra/kind_repeat_ngram_s2_inj1000
+Terminated
+kind_repeat_ngram_s2_inj1000 STOPPEDrc=143 06:37:15

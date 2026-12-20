@@ -1,0 +1,11 @@
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i160-s2/corrupt_batch-i160-s2_t160.json  selected=['transformer.wte.weight']
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i160-s2/corrupt_batch-i160-s2_normal40.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i160-s2/corrupt_batch-i160-s2_normal60.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i160-s2/corrupt_batch-i160-s2_normal80.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i160-s2/corrupt_batch-i160-s2_normal100.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i160-s2/corrupt_batch-i160-s2_normal120.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i160-s2/corrupt_batch-i160-s2_normal140.json  selected=['transformer.wte.weight']
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i160-s2/localize_report.json
+             psi_k: spike-vs-normal AUC = 0.0  (1 spikes, 6 normal)
+         max_score: spike-vs-normal AUC = 0.6666666666666666  (1 spikes, 6 normal)
+   max_drift_ratio: spike-vs-normal AUC = 0.8333333333333334  (1 spikes, 6 normal)

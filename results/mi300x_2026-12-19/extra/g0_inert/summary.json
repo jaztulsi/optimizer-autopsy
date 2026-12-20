@@ -1,0 +1,39 @@
+{
+ "tags": [
+  "a",
+  "p"
+ ],
+ "recipes": {
+  "noop": {
+   "cross_process_equal": true,
+   "in_process_equal": true,
+   "max_abs_dloss": 0.0,
+   "ms_per_step": [
+    162.91,
+    279.94
+   ]
+  },
+  "lr_bump": {
+   "cross_process_equal": true,
+   "in_process_equal": true,
+   "max_abs_dloss": 0.0,
+   "ms_per_step": [
+    161.15,
+    282.37
+   ]
+  },
+  "corrupt_batch": {
+   "cross_process_equal": true,
+   "in_process_equal": true,
+   "max_abs_dloss": 0.0,
+   "ms_per_step": [
+    167.17,
+    297.28
+   ]
+  }
+ },
+ "probation_inert": [
+  "p"
+ ],
+ "PASS": true
+}

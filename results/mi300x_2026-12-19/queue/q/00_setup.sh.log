@@ -1,0 +1,39 @@
++ B=/shared-docker/oa
++ CK=/shared-docker/oa/ckpt
++ git config --global --add safe.directory '*'
++ cd /shared-docker/oa/v3
++ pip install -q -r research/requirements.txt
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
++ ln -sfn /opt/venv /shared-docker/oa/ckpt/venv
++ /shared-docker/oa/ckpt/venv/bin/python -c 'import torch; print(torch.__version__); assert torch.version.hip and torch.cuda.is_available()'
+2.10.0+rocm7.14.1
++ '[' -e /shared-docker/oa/ckpt/data/proxy/train.bin ']'
++ /shared-docker/oa/ckpt/venv/bin/python -m research.data.prepare proxy --out-root /shared-docker/oa/ckpt/data
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+wrote /shared-docker/oa/ckpt/data/proxy
++ ls -l /shared-docker/oa/ckpt/data/proxy
+total 195320
+-rw-r--r-- 1 root root       384 Dec 19 22:46 meta.json
+-rw-r--r-- 1 root root 199000000 Dec 19 22:46 train.bin
+-rw-r--r-- 1 root root   1000000 Dec 19 22:46 val.bin
++ cat /shared-docker/oa/ckpt/data/proxy/meta.json
+{
+  "dtype": "uint16",
+  "tokenizer": "gpt2",
+  "eot": 50256,
+  "n_train": 99500000,
+  "n_val": 500000,
+  "config": {
+    "name": "proxy",
+    "hf_dataset": "roneneldan/TinyStories",
+    "hf_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+    "hf_split": "train",
+    "text_key": "text",
+    "target_tokens": 100000000,
+    "val_fraction": 0.005,
+    "encode_batch": 1024
+  }
+}+ pip freeze
++ rocm-smi --showproductname --showdriverversion

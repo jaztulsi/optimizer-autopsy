@@ -1,0 +1,270 @@
+{
+  "run_id": "lr_bump-i160-s2",
+  "seed": 2,
+  "kind": "lr_bump",
+  "label": "normal",
+  "t": 40,
+  "localization": {
+    "groups": {
+      "transformer.wte.weight": {
+        "tensor": "transformer.wte.weight",
+        "rows": null,
+        "score": 0.2187855793608224,
+        "sign": 1,
+        "channel": "v"
+      },
+      "transformer.wpe.weight": {
+        "tensor": "transformer.wpe.weight",
+        "rows": null,
+        "score": 0.18889426413266253,
+        "sign": 1,
+        "channel": "v"
+      },
+      "transformer.h.0.ln_1.weight": {
+        "tensor": "transformer.h.0.ln_1.weight",
+        "rows": null,
+        "score": 0.3507861964551171,
+        "sign": 1,
+        "channel": "v"
+      },
+      "transformer.h.0.attn.c_attn.weight": {
+        "tensor": "transformer.h.0.attn.c_attn.weight",
+        "rows": null,
+        "score": 0.30715374674536494,
+        "sign": 1,
+        "channel": "v"
+      },
+      "transformer.h.0.attn.c_proj.weight": {
+        "tensor": "transformer.h.0.attn.c_proj.weight",
+        "rows": null,
+        "score": 0.337077843859304,
+        "sign": 1,
+        "channel": "v"
+      },
+      "transformer.h.0.ln_2.weight": {
+        "tensor": "transformer.h.0.ln_2.weight",
+        "rows": null,
+        "score": 0.23164735244638052,
+        "sign": 1,
+        "channel": "v"
+      },
+      "transformer.h.0.mlp.c_fc.weight": {
+        "tensor": "transformer.h.0.mlp.c_fc.weight",
+        "rows": null,
+        "score": 0.2304938171268122,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.0.mlp.c_proj.weight": {
+        "tensor": "transformer.h.0.mlp.c_proj.weight",
+        "rows": null,
+        "score": 0.3248073615670477,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.1.ln_1.weight": {
+        "tensor": "transformer.h.1.ln_1.weight",
+        "rows": null,
+        "score": 0.2951745656529994,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.1.attn.c_attn.weight": {
+        "tensor": "transformer.h.1.attn.c_attn.weight",
+        "rows": null,
+        "score": 0.28625483645065225,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.1.attn.c_proj.weight": {
+        "tensor": "transformer.h.1.attn.c_proj.weight",
+        "rows": null,
+        "score": 0.3506237687300047,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.1.ln_2.weight": {
+        "tensor": "transformer.h.1.ln_2.weight",
+        "rows": null,
+        "score": 0.16969337757463912,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.1.mlp.c_fc.weight": {
+        "tensor": "transformer.h.1.mlp.c_fc.weight",
+        "rows": null,
+        "score": 0.27513184804252055,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.1.mlp.c_proj.weight": {
+        "tensor": "transformer.h.1.mlp.c_proj.weight",
+        "rows": null,
+        "score": 0.3043105688347389,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.2.ln_1.weight": {
+        "tensor": "transformer.h.2.ln_1.weight",
+        "rows": null,
+        "score": 0.28913344057255247,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.2.attn.c_attn.weight": {
+        "tensor": "transformer.h.2.attn.c_attn.weight",
+        "rows": null,
+        "score": 0.2963045840096976,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.2.attn.c_proj.weight": {
+        "tensor": "transformer.h.2.attn.c_proj.weight",
+        "rows": null,
+        "score": 0.32814861789338173,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.2.ln_2.weight": {
+        "tensor": "transformer.h.2.ln_2.weight",
+        "rows": null,
+        "score": 0.18709686505454595,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.2.mlp.c_fc.weight": {
+        "tensor": "transformer.h.2.mlp.c_fc.weight",
+        "rows": null,
+        "score": 0.2812709212787501,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.h.2.mlp.c_proj.weight": {
+        "tensor": "transformer.h.2.mlp.c_proj.weight",
+        "rows": null,
+        "score": 0.31803794911581984,
+        "sign": -1,
+        "channel": "v"
+      },
+      "transformer.ln_f.weight": {
+        "tensor": "transformer.ln_f.weight",
+        "rows": null,
+        "score": 0.5242486309942067,
+        "sign": 1,
+        "channel": "v"
+      }
+    },
+    "selected": [],
+    "method": "curvature: drift x (1 + G*share of P), P = {p>tau_p, snr<tau_s}",
+    "ref": "vbar",
+    "t": 40,
+    "cost_gpu_s": 32.59463746000074,
+    "provenance": {
+      "thresholds": {
+        "tau_d": 1.7693649709370747,
+        "q_d": 0.95,
+        "n_normal_steps": 5,
+        "family": "per-step max",
+        "tau_p": 2.5038523133752095,
+        "tau_s": 1.8038837591539905,
+        "q_p": 0.95,
+        "q_s": 0.5,
+        "n_null_snr": 25
+      },
+      "drift": {
+        "transformer.wte.weight": 0.38711154026721256,
+        "transformer.wpe.weight": 0.3342228941672685,
+        "transformer.h.0.ln_1.weight": 0.6206688082959353,
+        "transformer.h.0.attn.c_attn.weight": 0.5434670801833262,
+        "transformer.h.0.attn.c_proj.weight": 0.5964137294036492,
+        "transformer.h.0.ln_2.weight": 0.40986871102894035,
+        "transformer.h.0.mlp.c_fc.weight": 0.40782768604175745,
+        "transformer.h.0.mlp.c_proj.weight": 0.5747027678592272,
+        "transformer.h.1.ln_1.weight": 0.5222715367779829,
+        "transformer.h.1.attn.c_attn.weight": 0.5064892803771054,
+        "transformer.h.1.attn.c_proj.weight": 0.6203814143688124,
+        "transformer.h.1.ln_2.weight": 0.3002495180805654,
+        "transformer.h.1.mlp.c_fc.weight": 0.486808654315618,
+        "transformer.h.1.mlp.c_proj.weight": 0.5384364607821225,
+        "transformer.h.2.ln_1.weight": 0.5115825816755907,
+        "transformer.h.2.attn.c_attn.weight": 0.5242709516748406,
+        "transformer.h.2.attn.c_proj.weight": 0.5806146697619646,
+        "transformer.h.2.ln_2.weight": 0.3310426391996545,
+        "transformer.h.2.mlp.c_fc.weight": 0.49767091545381986,
+        "transformer.h.2.mlp.c_proj.weight": 0.5627252065941994,
+        "transformer.ln_f.weight": 0.9275871637428657
+      },
+      "k_select": 5,
+      "p": [
+        0.904765912806826,
+        0.10385839081349164,
+        0.16409318049620025,
+        0.5320491805740306,
+        0.11447727964881116
+      ],
+      "dir_snr": [
+        1.8829889864628995,
+        0.6738694087971754,
+        1.930809492098224,
+        0.5896357286135427,
+        3.7652212330791723
+      ],
+      "poisoned_directions": [],
+      "psi_k": 0.0007430571351022006,
+      "curvature_share": {
+        "transformer.wte.weight": 0.0,
+        "transformer.wpe.weight": 0.0,
+        "transformer.h.0.ln_1.weight": 0.0,
+        "transformer.h.0.attn.c_attn.weight": 0.0,
+        "transformer.h.0.attn.c_proj.weight": 0.0,
+        "transformer.h.0.ln_2.weight": 0.0,
+        "transformer.h.0.mlp.c_fc.weight": 0.0,
+        "transformer.h.0.mlp.c_proj.weight": 0.0,
+        "transformer.h.1.ln_1.weight": 0.0,
+        "transformer.h.1.attn.c_attn.weight": 0.0,
+        "transformer.h.1.attn.c_proj.weight": 0.0,
+        "transformer.h.1.ln_2.weight": 0.0,
+        "transformer.h.1.mlp.c_fc.weight": 0.0,
+        "transformer.h.1.mlp.c_proj.weight": 0.0,
+        "transformer.h.2.ln_1.weight": 0.0,
+        "transformer.h.2.attn.c_attn.weight": 0.0,
+        "transformer.h.2.attn.c_proj.weight": 0.0,
+        "transformer.h.2.ln_2.weight": 0.0,
+        "transformer.h.2.mlp.c_fc.weight": 0.0,
+        "transformer.h.2.mlp.c_proj.weight": 0.0,
+        "transformer.ln_f.weight": 0.0
+      },
+      "eigen": {
+        "eigvals": [
+          78163.92119864393,
+          61921.478941633504,
+          57767.71420566016,
+          46528.83503518562,
+          38024.36945341199
+        ],
+        "residuals": [
+          2.4976129705911467e-07,
+          3.2992442246074186e-07,
+          3.8266336050040957e-07,
+          2.784654362887892e-07,
+          3.4158154846484593e-07
+        ],
+        "symmetry_worst_rel": 7.392642297664353e-06,
+        "n_matvec": 44
+      },
+      "k": 5,
+      "groups": "tensor",
+      "normal_steps": [
+        60,
+        80,
+        100,
+        120,
+        140
+      ],
+      "wall_s": 32.59463746000074
+    }
+  },
+  "device": "AMD Instinct MI300X VF",
+  "torch": "2.10.0+rocm7.14.1",
+  "generated_utc": "2026-12-20T01:35:58.276658+00:00"
+}

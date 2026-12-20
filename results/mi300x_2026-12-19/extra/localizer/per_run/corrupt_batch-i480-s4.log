@@ -1,0 +1,11 @@
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i480-s4/corrupt_batch-i480-s4_t480.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i480-s4/corrupt_batch-i480-s4_normal360.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i480-s4/corrupt_batch-i480-s4_normal380.json  selected=['transformer.wte.weight']
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i480-s4/corrupt_batch-i480-s4_normal400.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i480-s4/corrupt_batch-i480-s4_normal420.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i480-s4/corrupt_batch-i480-s4_normal440.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i480-s4/corrupt_batch-i480-s4_normal460.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/per_run/corrupt_batch-i480-s4/localize_report.json
+             psi_k: spike-vs-normal AUC = 0.0  (1 spikes, 6 normal)
+         max_score: spike-vs-normal AUC = 0.0  (1 spikes, 6 normal)
+   max_drift_ratio: spike-vs-normal AUC = 0.0  (1 spikes, 6 normal)

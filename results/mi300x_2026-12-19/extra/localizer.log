@@ -1,0 +1,24 @@
+capture selfcheck OK on GPU: fork@40 t0=40 replay max|Δ|=0 over 1 steps
+battery: 14/20 runs gave a qualifying spike -> k2_manifest_induced.json
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/shared-docker/oa/main/research/gpu/localize_run.py", line 189, in <module>
+    main()
+  File "/shared-docker/oa/main/research/gpu/localize_run.py", line 175, in main
+    rows.extend(run_one(d, args, args.out))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/shared-docker/oa/main/research/gpu/localize_run.py", line 80, in run_one
+    seed_everything(cfg.get("seed", 1337), deterministic=True)
+  File "/shared-docker/oa/main/research/harness/determinism.py", line 47, in seed_everything
+    _assert_preconditions()
+  File "/shared-docker/oa/main/research/harness/determinism.py", line 32, in _assert_preconditions
+    raise RuntimeError(
+RuntimeError: CUDA is already initialized; call seed_everything() before any CUDA op, or use_deterministic_algorithms cannot cover work already scheduled.
+wrote /shared-docker/oa/ckpt/extra/localizer/localize/corrupt_batch-i160-s0_t160.json  selected=['transformer.wte.weight']
+wrote /shared-docker/oa/ckpt/extra/localizer/localize/corrupt_batch-i160-s0_normal40.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/localize/corrupt_batch-i160-s0_normal60.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/localize/corrupt_batch-i160-s0_normal80.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/localize/corrupt_batch-i160-s0_normal100.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/localize/corrupt_batch-i160-s0_normal120.json  selected=[]
+wrote /shared-docker/oa/ckpt/extra/localizer/localize/corrupt_batch-i160-s0_normal140.json  selected=['transformer.wte.weight']
