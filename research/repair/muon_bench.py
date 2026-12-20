@@ -5,11 +5,15 @@
 
 GPU work: needs Jasraj's go-ahead for the session. Every arm runs with the trunk's global clip off, so only the
 arm's own defence meets the spike. All arms share one Muon trunk per --ns-steps value.
+
+--out is rewritten after every arm: {stamp, trunks, cells: {"c=..,ns=..": {arm: {losses, lift, gap}}}}. To resume
+a killed run, give the same command again; it rebuilds the trunk and skips the finished arms.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from functools import partial
@@ -19,6 +23,7 @@ os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 import torch  # noqa: E402
 
 from research.autopsy import undo  # noqa: E402
+from research.autopsy.mve import _resume_mismatch, _stamp  # noqa: E402
 from research.baselines import reset, spam, zclip  # noqa: E402
 from research.harness.fork import run_fork  # noqa: E402
 from research.harness.snapshot import capture  # noqa: E402
@@ -65,14 +70,18 @@ def train_trunk(cfg, data_dir, inj, *, ns_steps=5, device=None):
     return cfg, capture(model, opt, step=inj), z.state_dict()
 
 
-def run(trunk, data_dir, inj, steps, c, *, k=1, rank=1, ns_steps=5, device=None, only=None):
+def run(trunk, data_dir, inj, steps, c, *, k=1, rank=1, ns_steps=5, device=None, only=None, out=None, save=None):
     """Fork every arm from `trunk`. Returns {arm: {losses, lift, gap}}, where `lift` is the stall meter of the
-    spiked matrix and `gap` the summed loss difference to the arm's own clean run."""
+    spiked matrix and `gap` the summed loss difference to the arm's own clean run. Arms already in `out` are
+    skipped, and `save()` is called after each new one."""
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     cfg, snap, zstate = trunk
-    out = {}
+    out = {} if out is None else out
     for name, (mode, spiked, pre_step, base) in arms(data_dir, inj, zstate).items():
-        if only and name not in only:
+        # Checked before each arm, so a failed gate costs two arms, not all of them, and stops a resumed run too
+        if "B*" in out and "B*_again" in out and out["B*"] != out["B*_again"]:
+            raise RuntimeError("two clean forks differ: no gap below can be trusted")
+        if name in out or (only and name not in only):
             continue
         lift = []
 
@@ -92,13 +101,14 @@ def run(trunk, data_dir, inj, steps, c, *, k=1, rank=1, ns_steps=5, device=None,
             seed=False,
             pre_opt_step=partial(muon_step, base, mode, k, ns_steps),
         )
-        out[name] = {"losses": losses, "lift": lift}
-    if "B*" in out and "B*_again" in out and out["B*"] != out["B*_again"]:
-        raise RuntimeError("two clean forks differ: no gap below can be trusted")
-    for name, r in out.items():
+        out[name] = r = {"losses": losses, "lift": lift}
         clean = out.get("B*_svd" if name.endswith("svd") else "B*")
         if clean:
-            r["gap"] = sum(a - b for a, b in zip(r["losses"], clean["losses"]))
+            r["gap"] = sum(a - b for a, b in zip(losses, clean["losses"]))
+        gap, stalled = r.get("gap", float("nan")), sum(v < 1 for v in lift)
+        print(f"c={c:g},ns={ns_steps} {name:>12} gap={gap:+.4f} stalled={stalled}", flush=True)
+        if save:
+            save()
     return out
 
 
@@ -118,17 +128,36 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     cfg = load_config(a.cfg)
-    seed_everything(cfg.get("seed", 1337), deterministic=True)
-    res = {}
+    seed = cfg.get("seed", 1337)
+    seed_everything(seed, deterministic=True)
+    res = {"stamp": _stamp(cfg), "trunks": {}, "cells": {}}
+    if os.path.exists(a.out):
+        with open(a.out) as f:
+            old = json.load(f)
+        if bad := _resume_mismatch(old["stamp"], res["stamp"]):
+            raise SystemExit(f"{a.out} differs in {', '.join(bad)}: resume would mix runs; use a new --out")
+        res = old
+
+    def save():
+        with open(a.out + ".tmp", "w") as f:  # then rename: a kill mid-write can't truncate the results
+            json.dump(res, f)
+        os.replace(a.out + ".tmp", a.out)
+
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    save()  # a bad --out fails here, not after the first trunk
     for s in a.ns_steps:
+        if all("svd" in res["cells"].get(f"c={c:g},ns={s}", {}) for c in a.c):
+            continue  # svd is the last arm: nothing left to fork from this trunk
+        seed_everything(seed, deterministic=False)  # only reseeds (the locks stay on), so a restart gets the same trunk
         trunk = train_trunk(cfg, a.data, a.inject, ns_steps=s)
+        sha = hashlib.sha256(b"".join(w.numpy().tobytes() for w in trunk[1]["w"].values())).hexdigest()
+        if res["trunks"].setdefault(str(s), sha) != sha:
+            raise SystemExit(f"the rebuilt ns={s} trunk is not the one behind {a.out}: use a new --out")
+        clean = {}  # the B* arms get no spike, so they don't depend on c: run them once per trunk
         for c in a.c:
-            res[f"c={c:g},ns={s}"] = run(trunk, a.data, a.inject, a.steps, c, k=a.k, rank=a.rank, ns_steps=s)
-    with open(a.out, "w") as f:
-        json.dump(res, f)
-    for key, r in res.items():
-        for name, x in r.items():
-            print(f"{key:>18} {name:>12} gap={x.get('gap', float('nan')):+.4f} stalled={sum(v < 1 for v in x['lift'])}")
+            out = res["cells"].setdefault(f"c={c:g},ns={s}", dict(clean))
+            run(trunk, a.data, a.inject, a.steps, c, k=a.k, rank=a.rank, ns_steps=s, out=out, save=save)
+            clean = {n: r for n, r in out.items() if n.startswith("B*")}
 
 
 if __name__ == "__main__":

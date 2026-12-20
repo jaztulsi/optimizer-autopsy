@@ -5,13 +5,18 @@ Run `pytest research/tests/test_muon_deflate.py` in CI or on the GPU box, not on
 
 from __future__ import annotations
 
+import json
 import math
 import os
+import sys
 
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
+import pytest  # noqa: E402
 import torch  # noqa: E402
 
+from research.harness.fork import run_fork  # noqa: E402
+from research.repair import muon_bench  # noqa: E402
 from research.repair.muon_bench import TARGET, run, train_trunk  # noqa: E402
 from research.repair.muon_deflate import (  # noqa: E402
     bulk_lift,
@@ -98,6 +103,50 @@ def test_benchmark_on_a_tiny_gpt():
     assert out["deflate"]["losses"] != out["B0"]["losses"]
     assert min(out["cut"]["lift"]) > 1 and min(out["RML_undo_m"]["lift"][1:]) > 1
     assert all(math.isfinite(x) for r in out.values() for x in r["losses"])
+
+
+def test_a_killed_run_resumes_to_the_same_results(monkeypatch):
+    with _tmpdir() as d:
+        _data_dir(d)
+        with open(f"{d}/cfg.yaml", "w") as f:
+            json.dump(_CFG, f)  # JSON is also YAML
+
+        def bench(out, die_at=None, steps=4):
+            """Run main(), killed when fork number `die_at` starts. Returns how many forks finished."""
+            forks = 0
+
+            def fork(*args, **kw):
+                nonlocal forks
+                if forks == die_at:
+                    raise KeyboardInterrupt
+                losses = run_fork(*args, **kw)
+                forks += 1
+                return losses
+
+            argv = f"x --cfg {d}/cfg.yaml --data {d} --out {d}/{out} --inject 3 --steps {steps}"
+            monkeypatch.setattr(sys, "argv", [*argv.split(), "--c", "1e4", "1e5", "--ns-steps", "5", "3"])
+            monkeypatch.setattr(muon_bench, "run_fork", fork)
+            try:
+                muon_bench.main()
+            except KeyboardInterrupt:
+                pass
+            return forks
+
+        def saved(out):
+            with open(f"{d}/{out}") as f:
+                r = json.load(f)
+            return {k: r[k] for k in ("trunks", "cells")}
+
+        assert bench("whole.json") == 44  # per trunk: 13 arms at the first c, then 9 (the 4 clean arms are reused)
+        assert [len(x) for x in saved("whole.json")["cells"].values()] == [13] * 4
+        assert bench("cut.json", die_at=15) == 15
+        assert [len(x) for x in saved("cut.json")["cells"].values()] == [13, 4 + 2]  # nothing finished was lost
+        assert bench("cut.json", die_at=22 - 15) == 7  # killed again, between the two trunks
+        assert bench("cut.json") == 22
+        assert json.dumps(saved("cut.json")) == json.dumps(saved("whole.json"))
+        assert bench("cut.json") == 0
+        with pytest.raises(SystemExit, match="argv"):
+            bench("cut.json", steps=5)  # other settings must not be mixed in
 
 
 def test_only_hidden_matrices_use_muon():
