@@ -111,7 +111,7 @@ def test_a_killed_run_resumes_to_the_same_results(monkeypatch):
         with open(f"{d}/cfg.yaml", "w") as f:
             json.dump(_CFG, f)  # JSON is also YAML
 
-        def bench(out, die_at=None, steps=4):
+        def bench(out, die_at=None, steps=4, extra=()):
             """Run main(), killed when fork number `die_at` starts. Returns how many forks finished."""
             forks = 0
 
@@ -124,7 +124,7 @@ def test_a_killed_run_resumes_to_the_same_results(monkeypatch):
                 return losses
 
             argv = f"x --cfg {d}/cfg.yaml --data {d} --out {d}/{out} --inject 3 --steps {steps}"
-            monkeypatch.setattr(sys, "argv", [*argv.split(), "--c", "1e4", "1e5", "--ns-steps", "5", "3"])
+            monkeypatch.setattr(sys, "argv", [*argv.split(), "--c", "1e4", "1e5", "--ns-steps", "5", "3", *extra])
             monkeypatch.setattr(muon_bench, "run_fork", fork)
             try:
                 muon_bench.main()
@@ -147,6 +147,10 @@ def test_a_killed_run_resumes_to_the_same_results(monkeypatch):
         assert bench("cut.json") == 0
         with pytest.raises(SystemExit, match="argv"):
             bench("cut.json", steps=5)  # other settings must not be mixed in
+        few = ("--arms", "B*", "deflate")
+        assert bench("few.json", extra=few) == 6  # per trunk: both arms at the first c, then only deflate
+        assert [set(x) for x in saved("few.json")["cells"].values()] == [{"B*", "deflate"}] * 4
+        assert bench("few.json", extra=few) == 0
 
 
 def test_only_hidden_matrices_use_muon():

@@ -125,6 +125,7 @@ def main():
     ap.add_argument("--ns-steps", type=int, nargs="+", default=[5])
     ap.add_argument("--rank", type=int, default=1)
     ap.add_argument("--k", type=int, default=1)
+    ap.add_argument("--arms", nargs="+", help="run only these; the slow exact-SVD arms are B*_svd and svd")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     cfg = load_config(a.cfg)
@@ -146,8 +147,8 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     save()  # a bad --out fails here, not after the first trunk
     for s in a.ns_steps:
-        if all("svd" in res["cells"].get(f"c={c:g},ns={s}", {}) for c in a.c):
-            continue  # svd is the last arm: nothing left to fork from this trunk
+        if all(set(a.arms or ["svd"]) <= set(res["cells"].get(f"c={c:g},ns={s}", {})) for c in a.c):
+            continue  # svd is the last arm, so without --arms it stands for all of them
         seed_everything(seed, deterministic=False)  # only reseeds (the locks stay on), so a restart gets the same trunk
         trunk = train_trunk(cfg, a.data, a.inject, ns_steps=s)
         sha = hashlib.sha256(b"".join(w.numpy().tobytes() for w in trunk[1]["w"].values())).hexdigest()
@@ -156,7 +157,7 @@ def main():
         clean = {}  # the B* arms get no spike, so they don't depend on c: run them once per trunk
         for c in a.c:
             out = res["cells"].setdefault(f"c={c:g},ns={s}", dict(clean))
-            run(trunk, a.data, a.inject, a.steps, c, k=a.k, rank=a.rank, ns_steps=s, out=out, save=save)
+            run(trunk, a.data, a.inject, a.steps, c, k=a.k, rank=a.rank, ns_steps=s, only=a.arms, out=out, save=save)
             clean = {n: r for n, r in out.items() if n.startswith("B*")}
 
 
