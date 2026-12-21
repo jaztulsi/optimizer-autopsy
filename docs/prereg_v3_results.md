@@ -144,6 +144,10 @@ that unit the c = 10 damage is about 2.4Ïƒ and the c = 30 damage about 4.5 to 5Ï
 - One small model and one kind of spike. Nothing here shows the same holds at a larger scale or for natural spikes.
 - P1 says a single real spike leaves no lasting damage in this setup. It does not say spikes are harmless in general.
 - The high doses (c = 10, 30) are planted, not natural.
+- Every run had the global gradient clip on (`grad_clip = 1.0`, the pilot config). So the real spike (c = 1) reached
+  Adam already clipped to norm 1.0, and "no lasting damage" holds with clipping on; nothing here tests a run without
+  it. The planted doses are added after the clip (c times the clipped spike's extra gradient), so the clip does not
+  limit their size.
 - P4b depends on a narrow margin, and S1 could not be tested.
 
 GPU time: prereg-v3 took 22:46 to 05:15 UTC, 6.5 hours, beside other jobs. Its own share was about 4.6 hours [estimate].
