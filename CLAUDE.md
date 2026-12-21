@@ -35,8 +35,9 @@ is partly built: `localizer/curvature.py` (HVP on the GPT loss, the precondition
 
 ## 1. Non-negotiable guardrails (never violate these without explicit sign-off)
 - **Never run training or heavy compute on this machine.** All trunk runs, forks, snapshots,
-  eigensolves, and anything GPU-bound go to the **AMD MI300X** (provided by Avneh). **Kaggle is paused**: user
-  instruction, Oct 2026, "do not do anything on Kaggle". Colab is not used. This workstation is for git, reading
+  eigensolves, and anything GPU-bound go to the **AMD MI300X** (provided by Avneh). **Kaggle is resumed** (Jasraj,
+  2026-12-20, lifting the Oct 2026 pause): Runner A, `notebooks/kaggle_11m_final_batch.ipynb`, runs headless on its
+  free GPUs via `kaggle kernels push`; each Kaggle run still needs the user's go-ahead (§5). Colab is not used. This workstation is for git, reading
   and editing only. Even tests and the linter run in GitHub CI, not locally, unless the user says otherwise; the
   "tiny" self-checks are GPU-only. The MI300X was handed over for its first session on 2026-10-27; nothing runs
   on it without the user's go-ahead for that session (§5).
@@ -120,7 +121,7 @@ Use these instead of reimplementing from the papers cold, when the task calls fo
 ## 5. Review-gate cadence — stop only where it actually matters
 Only pause for explicit human/reviewer sign-off before:
 1. Modifying `research/harness/determinism.py` or `research/harness/preflight.py`
-2. Launching anything that spends GPU-hours (the AMD MI300X, or Kaggle if it is ever resumed): a training or
+2. Launching anything that spends GPU-hours (the AMD MI300X or Kaggle): a training or
    verification run, not a plan
 3. Rewriting git history (force-push, rebase onto pushed commits)
 

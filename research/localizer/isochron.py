@@ -38,7 +38,11 @@ def date(m, v, g2, b1, b2, min_excess=MIN_EXCESS):
     """Age in steps from a checkpoint's (m, v) and g2, the mean squared gradient of a few fresh batches. NaN unless
     m^2 and v both exceed their healthy level by `min_excess` times that level. NaN means "no spike that can be dated",
     which a healthy state gives, and so does a spike that is too small or too old."""
-    em, ev = excess(m, v, g2, b1)
+    return date_from_excess(*excess(m, v, g2, b1), b1, b2, min_excess)
+
+
+def date_from_excess(em, ev, b1, b2, min_excess=MIN_EXCESS):
+    """`date` from the two excesses alone. `min_excess` must be >= 0, or the log can see a negative ratio."""
     if not (em > min_excess and ev > min_excess):
         return math.nan
     return math.log(kappa(b1) * em / ev / ratio(0, b1, b2)) / math.log(b1**2 / b2)
