@@ -73,7 +73,7 @@ def write_configs():
         cfg["train"].update(batch_size=32, grad_accum=2, max_steps=end)
         cfg["data"]["dir"] = DATA
         with open(f"{RES}/cfg/clip{clip:g}_end{end}.yaml", "w") as f:
-            json.dump(cfg, f, indent=1)  # JSON is valid YAML
+            yaml.safe_dump(cfg, f)  # not json.dump: YAML 1.1 reads json's 1e-08 back as a string (f751e14)
 
 
 def save_zip():
@@ -231,7 +231,9 @@ def main():
     summarize()
     save_zip()
     left = [j[0] for j in jobs() if not glob.glob(f"{RES}/done/{j[0]}.*")]
-    print("DONE" if not left else f"{len(left)} jobs left: run the notebook again with this output as an input")
+    failed = glob.glob(f"{RES}/done/*.failed")
+    msg = f"{len(failed)} jobs failed (see logs/), {len(left)} not run (run again with this output as an input)"
+    print(msg if left or failed else "DONE")
 
 
 if __name__ == "__main__":

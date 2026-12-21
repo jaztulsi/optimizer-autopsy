@@ -31,6 +31,28 @@ def test_summarize(tmp_path, monkeypatch):
     assert math.isfinite(iso["spiked"]["a|B0"]["by_age"]["0"]["mean"])
 
 
-def test_kaggle_runner_parses():
-    path = ROOT / "notebooks" / "kaggle_11m_final_batch.py"
-    compile(path.read_text(), str(path), "exec")
+def test_kaggle_runner_configs_round_trip(tmp_path, monkeypatch):
+    """The Kaggle runner's config files must read back with the same values, eps a float. Its first Kaggle run
+    wrote them with json.dump: PyYAML read `1e-08` back as a string and AdamW failed all 24 jobs."""
+    import importlib.util
+
+    from research.configs import load_config
+
+    for k, v in (("OA_WORK", str(tmp_path)), ("CUBLAS_WORKSPACE_CONFIG", ":4096:8"), ("WANDB_MODE", "disabled")):
+        monkeypatch.setenv(k, v)  # the module sets the last two on import; monkeypatch restores them
+    monkeypatch.chdir(ROOT)
+    spec = importlib.util.spec_from_file_location("kaggle_runner", ROOT / "notebooks" / "kaggle_11m_final_batch.py")
+    nb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(nb)
+    (tmp_path / "kaggle_11m_results" / "cfg").mkdir(parents=True)
+    nb.write_configs()
+    base, paths = load_config(nb.PILOT), sorted((tmp_path / "kaggle_11m_results" / "cfg").glob("*.yaml"))
+    assert [p.name for p in paths] == ["clip0_end1200.yaml", "clip1_end1200.yaml", "clip1_end2000.yaml"]
+    for p in paths:
+        got = load_config(p)
+        assert isinstance(got["optim"]["eps"], float) and got["optim"]["eps"] == 1e-8, got["optim"]
+        want = json.loads(json.dumps(base))
+        want["optim"]["grad_clip"] = got["optim"]["grad_clip"]
+        want["train"].update(batch_size=32, grad_accum=2, max_steps=got["train"]["max_steps"])
+        want["data"]["dir"] = nb.DATA
+        assert got == want, p.name
