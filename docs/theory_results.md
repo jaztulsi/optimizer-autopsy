@@ -15,13 +15,14 @@ what has and has not been run.
 | Coarse-dose kernel on the logged quantiles (`research/theory/coarse_dose_kernel.py`) | run in CI (PR #77): removes the π ≈ 1 saturation but under-predicts measured π in 63 of 64 seed-cells; L-a 5 of 16 (below) |
 | Distribution of π(x_i) against measured π (`research/theory/distribution_kernel.py`) | run in CI: measured π inside the predicted IQR in 61 of 64 seed-cells, a weak check (below) |
 | Triage from free stats (`research/theory/triage_from_stats.py`) | run in CI: **negative** on the 2σ_chaos label; at 0.01 nats beats the majority rule only by splitting on dose size (below) |
+| Kernel-fix research (`research/theory/kernel_fix.py`, `kernel_novel.py`; PR #78) | run in CI: no zero-parameter correction or bracket rescues the aggregate; **Prop 1 is placed as a per-coordinate lemma** (Jasraj approved, 22 Dec; below) |
 | Prior-art positioning (Gao, Bai, Xu) | [`docs/theory/prior_art_positioning.md`](theory/prior_art_positioning.md) |
 
 ## Paper framing (Jasraj, 22 Dec)
 
 | Prop | What the paper may say | Evidence |
 |---|---|---|
-| 1. Spike kernel (R-F2) | Inconclusive: untested under the right aggregation | The frozen test scored the law at the mean dose, which the heavy tail dominates; per-coordinate doses were not logged. Re-spec: binned dose (below) |
+| 1. Spike kernel (R-F2) | A per-coordinate lemma: the kernel gives each coordinate's displacement and protection share π(x). No aggregate loss-level claim | X4 matched the per-coordinate displacement within 2.2% (none and undo-v arms). The aggregate needs a curvature weight that the logs do not identify, and no zero-parameter method recovers it (kernel-fix research, below) |
 | 2. Blind step | Invariance only: the crossing does not move with spike size (one seed) | Proxy, MI300X, seed 1337: crossing at 13 (spike at 1000) and 9 (spike at 1800), the same at c = 10 and c = 100. No formula predicts the exact step (below) |
 | 3. Ceiling | Indirect | No direct test yet. X4's none arm (seed 1, z up to 30) matched Ψ(z) within 2.2% (below). The direct test is a ride-along of the 2³ batch |
 | 4. Paired shrink | The proof holds | The operation m' = m√(v'/v) pre-exists (C-DQN's `PopArt_rescale`); the novelty is its use as a spike repair |
@@ -334,3 +335,46 @@ At 0.01 nats the stump beats the majority rule, but the split is a dose-size spl
 Every c = 1 arm is benign at that label (32 of 32) and every arm with a larger planted dose than c = 10 is
 malignant; the c = 10 arms are split (12 of 23 at or below 0.01 nats, Y from 0.004 to 0.10). The threshold falls
 between c = 1 (log(x̄/x_c) 6.5 to 8.5) and the larger doses, and the c = 10 arms are where it errs. Within a planted dose the free stats do not separate benign from malignant.
+
+## Kernel-fix research and Prop 1's placement (22 Dec, PR #78; zero GPU, committed logs only)
+
+The coarse-dose kernel above under-predicts π in 63 of 64 seed-cells. PR #78 asked whether any correction without a
+fitted parameter closes that gap. **None does.** Prop 1 is therefore placed as a per-coordinate lemma (Jasraj
+approved the placement, 22 Dec). The full write-ups are in `docs/theory/`:
+[`kernel_literature_fix.md`](theory/kernel_literature_fix.md), [`kernel_fix_hypotheses.md`](theory/kernel_fix_hypotheses.md),
+[`kernel_novel_methods.md`](theory/kernel_novel_methods.md) and [`kernel_fix_recommendation.md`](theory/kernel_fix_recommendation.md).
+The numbers come from the CI run of `research/tests/test_kernel_fix.py` and `research/tests/test_kernel_novel.py`.
+
+- **Literature:** no published per-coordinate → aggregate correction can be tested with x̄ and the 10/50/90%
+  quantiles. Gao's overlap factor needs per-coordinate pairs, Bai's criterion the preconditioned Hessian, and Xu's
+  valuation adjoint weights.
+- **Hypotheses:**
+  - ε floor: refuted. It lowers π (mean shift −0.021 to −0.119).
+  - Bias correction: refuted (shift ≤ 0.0005).
+  - Number of bins: refuted. The result has converged by 7 bins.
+  - Count vs |u| weighting: refuted. Count is worse (mean residual +0.292); weighting by x overshoots (−0.098). Measured
+    π lies between the count and x predictions in 64 of 64. This answers the "modelled |u| weights" question left open
+    above: the weight is where the gap lives, but the logs do not identify it.
+  - Cross-coordinate coupling: cannot be tested with these logs. The one proxy, cos(g, m), shows nothing
+    (r = +0.053). With a Hessian that couples coordinates, π has no bound at all.
+  - Direct output: supported. X4's measured / predicted displacement is 0.978–0.994 (none arm) and 0.995–1.007 (undo-v
+    arm) at z = 2–30, both spike steps.
+- **Zero-parameter methods:**
+  - Certified bracket over every dose law with the logged quantiles: contains measured π in 10 (count), 25 (|u|) and
+    0–3 (x) of 64, and the misses are one-sided.
+  - Maximum entropy: at best under-predicts in 52 of 64 (|u|, mean residual +0.064).
+  - Curvature-free hull: always contains measured π (64 of 64), but its width is about 0.95, so it says nothing.
+- A dose-power weight fitted per cell matches every cell, but it is a fitted parameter. Fitted on 15 cells and applied
+  to the 16th, it lands within 2 SE in only 2 of 16, so it is not reported as a result.
+
+**What Prop 1 says now.** For one coordinate hit with dose x, the kernel gives its displacement under each arm and its
+protection share π(x). It makes no claim about the held-out-loss aggregate. Going from displacement to loss needs each
+coordinate's curvature weight h_i x_i, and once curvature couples coordinates it also needs the off-diagonal terms.
+The logs hold neither. Props 2–5 and the protective-v result (C-2 in `docs/SUMMARY.md`) carry the theory. Prop 1
+explains why v protects, per coordinate. The gap is also the reason to prefer paired shrink over a repair computed from
+the kernel: paired shrink keeps its form when the gradient is rescaled, and needs no curvature weight.
+
+**To test the aggregate later** takes new logging, read-only at the spike step:
+
+- dose quantiles weighted by a Hutchinson estimate of diag(H), with x̄ taken over the same coordinates as the quantiles;
+- δ_aᵀHδ_b over the three arms, which three Hessian-vector products give.
