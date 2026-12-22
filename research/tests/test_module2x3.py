@@ -112,11 +112,11 @@ def test_battery_end_to_end_on_a_tiny_gpt(tmp_path, monkeypatch):
     losses = {tuple(br[f"Px30|G{b}@0"]["train_losses"]) for b in ("000", "011", "101", "110")}
     assert len(losses | {tuple(br["Px30"]["train_losses"])}) > 1
 
-    del res["branches"]["Px30|G000@0"]
+    want = br.pop("Px30|G000@0")["val"]  # br is res["branches"]: the pop drops the arm from res too
     path.write_text(json.dumps(res))
     mve.main(argv)  # resume reruns B0 for its log and only the missing arm
     again = json.loads(path.read_text())["branches"]["Px30|G000@0"]
-    assert again["val"] == br["Px30|G000@0"]["val"]
+    assert again["val"] == want
 
 
 def _runner(work):
