@@ -4,8 +4,8 @@
         --data-dir data/proxy --out results/clean_kick      # GPU work: needs a go-ahead for the session
 
 Spec: docs/research/spec_clean_kick.md, revisions 1-5. Exploratory, outside prereg-v3. Built: stage 0 (LR kicks,
-beta1 dips, the two beta2 arms), the ringdown meter (D) and stage 1 (the nine arms at beta2 0.95 and 0.999, with the swap
-and old-memory arms F1-F3 and the plus/minus twins (E) at 0.95). D takes its frequency from the 1.10 tap.
+beta1 dips, the two beta2 arms), the ringdown meter (D) and stage 1 (the nine arms at beta2 0.95 and 0.999,
+with the swap and old-memory arms F1-F3 and the plus/minus twins (E) at 0.95). D takes its frequency from the 1.10 tap.
 
 Readings of the spec, not stated there: a stage 0 arm "returns" if its last step is back under the 0.05 rise, and T is
 the number of steps until it stays under; k and the repair delay are picked separately at each fork point.
