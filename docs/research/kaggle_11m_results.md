@@ -41,7 +41,7 @@ ZClip and SPAM only at the real spike (c = 1, lag 3).
 
 ## What the CUDA run supports
 
-- **Paired shrink.** After an undo of v, scale m by s = min(1, √(v_after / v_before)). The scaling keeps the honest-Adam
+- **Paired shrink: a derived repair, not the best one** (undo m+v ends lower, and ZClip ties it in A1). After an undo of v, scale m by s = min(1, √(v_after / v_before)). The scaling keeps the honest-Adam
   bound: if |m| ≤ C√v before, then s|m| ≤ C√v_after. The rescaling rule itself needs no gradient log, only a trusted v
   level; **in these runs the v level came from the RML undo log** (Spec 1 arm 4 uses arm 2's v edit), so the
   log-free version has not been tested. It removes about 75% of the no-repair damage at c = 30 (74% at step 1000, 77% at
@@ -50,7 +50,8 @@ ZClip and SPAM only at the real spike (c = 1, lag 3).
 - **Undo m+v is the oracle upper bound**, not a deployable method: it needs the clean gradient. It removes nearly all
   the damage.
 - **Protective v is confirmed on CUDA.** Undoing v alone is about 9.5× worse than no repair at step 1000 (0.199 vs
-  0.0209) and about 34× worse at step 1800 (0.743 vs 0.0217). Wiping v outright (`Bvreset`, A1 below) is worse still.
+  0.0209) and about 34× worse at step 1800 (0.743 vs 0.0217). Wiping v outright (`Bvreset`, A1 below) is far worse: 2.90 vs 0.027 for no repair
+  with clipping off, and 0.62 vs about 0 in the clipped 3-step surge.
 - **ZClip vs paired shrink: no general ranking.** At c = 30 paired shrink ends lower. In A1's unclipped one-step case
   ZClip ends slightly lower (0.0037, sd 0.0047, vs 0.0050, sd 0.0020; n = 5), within noise.
 - **SPAM is worse than no repair at step 1000** (0.0492 vs 0.0209) and close to it at 1800 (0.0225 vs 0.0217). This
