@@ -1,6 +1,6 @@
 # Optimizer Autopsy: the project in one place
 
-*Updated 2026-12-20. Two versions: a short one (under 2,000 characters) and a long one. Both describe the
+*Updated 2026-12-22. Two versions: a short one (under 2,000 characters) and a long one. Both describe the
 project itself: the idea, what is new about it, how it is built, and what it has found so far. Update both
 together whenever the code or the results change.*
 
@@ -21,21 +21,21 @@ interference between two spikes, and RML repair vs baselines.
 
 **Tactics.**
 - Undo at lags 0…64 traces when memory writes the damage.
-- Re-planting the spike gradient gives dose, ±sign, two-spike and refractory probes.
 - An effect counts only at \|Δ/σ_chaos\| ≥ 2; thresholds are fixed before data.
 
 **What's new.** Each part has precedent; new is the causal, time-resolved split of a spike's lasting damage into
 direct, m-echo and v-stall parts.
 
-**Built and run (to 2026-12-20).**
+**Built and run (to 2026-12-22).**
 - Harness: Δ = 0 on CUDA and the AMD MI300X.
 - Frozen replication (small model, seven new seeds): all five primary predictions pass.
-- A real spike (c = 1) leaves no lasting damage (mean +0.0004 nats). Clearing v after it does harm.
+- A real spike (c = 1) leaves no lasting damage (mean +0.0004 nats). Clearing v after it harms.
 - At planted 10× and 30× doses, v cancels most of m's damage, so undoing v alone is worse than nothing; undoing
   m+v removes nearly all of it.
 - No repair clearly helps at the real spike. RML-2 as built is worse in every seed.
-- Exploratory (3 seeds): shrinking m along with v removes undo-v's harm.
-- Limits: one spike kind; no natural spikes.
+- Exploratory (3 seeds, v from log): shrinking m too removes undo-v's harm.
+- CUDA, c = 30, 7 seeds: MLP moments hold 72% of group damage; echo stays under its ceiling.
+- Limits: one spike kind, none natural.
 
 ---
 
@@ -202,7 +202,7 @@ predictions pass at one-sided α = 0.025:
 **Exploratory follow-ups (same box, 2026-12-20; proxy; not pre-registered).** Evidence:
 [`results/mi300x_2026-12-19/`](../results/mi300x_2026-12-19/). Damage is the held-out loss gap in nats.
 - **Shrinking m along with v removes undo-v's harm** (seeds 1–3, c = 30, steps 1000 and 1800). After undoing v, m is
-  scaled by min(1, √(v after / v before)). End damage is 0.003–0.012, against 0.178–0.816 for undoing v alone and
+  scaled by min(1, √(v after / v before)). The v level came from the RML undo log; the log-free version is untested. End damage is 0.003–0.012, against 0.178–0.816 for undoing v alone and
   0.021–0.034 for doing nothing. It meets its bar (within 0.005 of no repair) in every seed. Undoing m+v is still better
   (−0.001 to 0.006). This shows that shrinking both is enough, not that the square-root ratio is the reason.
 - **Long, mild junk: inconclusive** (seeds 2–4; 100 steps with a quarter of the rows replaced by repeated text,
@@ -258,6 +258,12 @@ The seed-0 results below are the earlier, exploratory runs.
   repairs.
 - **Ruler:** 10 data-order forks at step 1800 (exploratory) have an SD of 0.0047 nats, about 170,000 times the 1-ulp
   floor there. In that unit, c = 1 damage is 0.5σ and c = 30 damage is 5.2σ.
+
+**Module-level 2³ (Kaggle T4, CUDA, 2026-12-22; never pooled with the MI300X numbers).** 11M model, c = 30 at step
+1000, 7 seeds. Swapping each group's moments between B0 and B* splits the damage that undoing m+v removes: MLP 51.8%,
+QKV 15.2%, LN 5.4%, and 27.5% held by `attn.c_proj`, `wte` and `wpe`, which are in no group (MLP 71.5% of the groups'
+part). Main effects are real; interactions are small. The m-echo stays below its ceiling D in 7 of 7 seeds (0.970 to 0.999
+of D, z = 30 to 30000). The blind step was untestable there. Details: [`theory_results.md`](theory_results.md).
 
 ### 7 · What is new since PLAN_V8 (2026-10-22)
 

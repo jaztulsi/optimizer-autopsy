@@ -8,9 +8,9 @@ what has and has not been run.
 | Kernel scoring on the prereg-v3 dose arms (`research/theory/fit_kernel.py`) | run 22 Dec on a Kaggle CPU kernel from commit b0bcb4f; fails the frozen rule, but the test averaged the dose, so it is **inconclusive** (below) |
 | CPU tests (`research/tests/test_fit_kernel.py`) | pass in CI (PR #72) |
 | R-F2's frozen check against torch AdamW (`research/tests/test_coupling.py`) | on main since PR #37; passes in CI |
-| Module-level 2³ factorial (Prop 5) | spec'd in [`docs/research/spec_module_2x3.md`](research/spec_module_2x3.md) (τ = 0, Kaggle T4); **not run** |
-| Blind step from the logged pre-spike level (Prop 2) | checked 22 Dec on the committed head-to-head files; **does not predict** the 13 vs 9 split (below) |
-| Direct ceiling test and blind-step baseline (Props 3, 2) | spec'd as ride-alongs of the 2³ batch; **not run** |
+| Module-level 2³ factorial (Prop 5) | run 22 Dec on Kaggle T4 (CUDA), 7 seeds, scored in CI (PR #80): **tested and supported**; MLP 71.5%, QKV 21%, LN 7.5% of the groups' share; 28% of the removed damage sits outside the three groups (below) |
+| Blind step from the logged pre-spike level (Prop 2) | three attempts (κ, ρ0, the 2³ ride-along): **untestable**; Prop 2 stays invariance-only and no further attempts are made (Jasraj, 22 Dec; below) |
+| Direct ceiling test (Prop 3) | run as a ride-along of the 2³ batch (CUDA T4, 7 seeds, z = 30 to 30000): **holds** in 7 of 7, echo / D_eff 0.970 to 0.999 (below) |
 | Proof and prior-art review (Research Agent, 22 Dec) | done; the proofs hold, wording fixes applied |
 | Coarse-dose kernel on the logged quantiles (`research/theory/coarse_dose_kernel.py`) | run in CI (PR #77): removes the π ≈ 1 saturation but under-predicts measured π in 63 of 64 seed-cells; L-a 5 of 16 (below) |
 | Distribution of π(x_i) against measured π (`research/theory/distribution_kernel.py`) | run in CI: measured π inside the predicted IQR in 61 of 64 seed-cells, a weak check (below) |
@@ -23,12 +23,14 @@ what has and has not been run.
 | Prop | What the paper may say | Evidence |
 |---|---|---|
 | 1. Spike kernel (R-F2) | A per-coordinate lemma: the kernel gives each coordinate's displacement and protection share π(x). No aggregate loss-level claim | X4 matched the per-coordinate displacement within 2.2% (none and undo-v arms). The aggregate needs a curvature weight that the logs do not identify, and no zero-parameter method recovers it (kernel-fix research, below) |
-| 2. Blind step | Invariance only: the crossing does not move with spike size (one seed) | Proxy, MI300X, seed 1337: crossing at 13 (spike at 1000) and 9 (spike at 1800), the same at c = 10 and c = 100. No formula predicts the exact step (below) |
-| 3. Ceiling | Indirect | No direct test yet. X4's none arm (seed 1, z up to 30) matched Ψ(z) within 2.2% (below). The direct test is a ride-along of the 2³ batch |
-| 4. Paired shrink | The proof holds | The operation m' = m√(v'/v) pre-exists (C-DQN's `PopArt_rescale`); the novelty is its use as a spike repair |
-| 5. Module 2³ | Pending the run | Kaggle T4, 7 seeds, τ = 0 |
+| 2. Blind step | Invariance only: the crossing does not move with spike size (one seed). The exact step is untestable after three attempts; no further attempts | Proxy, MI300X, seed 1337: crossing at 13 (spike at 1000) and 9 (spike at 1800), the same at c = 10 and c = 100. No formula predicts the exact step (below). The 2³ ride-along (CUDA T4) was testable in 0 of 7 seeds |
+| 3. Ceiling | Directly confirmed, 7/7 seeds, echo / D_eff 0.970 to 0.999 | CUDA T4 (11M, planted c = 30 trunk, s = 1000), X4's none arm at z = 30, 300, 3000 and 30000: every ratio ≤ 1.05 and every ratio at z ≥ 300 ≥ 0.90 (below). The MI300X X4 reading (0.97 at z = 30) stays separate |
+| 4. Paired shrink | The proof holds. A lemma and a mechanism check, presented as a log-based edit, not a method to deploy; undo of m and v is the better log-based repair | Measured only with a v target from the RML undo log (Kaggle 11M, c = 30: about 75% of the no-repair damage removed, below no repair in 14 of 14 seed cells). The operation m' = m√(v'/v) pre-exists (C-DQN's `PopArt_rescale`); the novelty is its use as a spike repair |
+| 5. Module 2³ | Tested and supported | Kaggle T4 (CUDA), 7 seeds, τ = 0: each hybrid identified by one run (placebo floor 1.3×10⁻⁷ nats), Shapley shares sum to Y(111) − Y(000); three real main effects, small interactions (below) |
 
-**The intro must not claim that the blind step lands at 8 to 13, or that the ceiling is confirmed.**
+**The intro must not claim that the blind step lands at 8 to 13.** It may say the ceiling was confirmed directly, on CUDA T4 at one model size and one spike step.
+
+**No log-free repair is claimed (Jasraj, 22 Dec: Option A of [`spec_logfree_paired_shrink.md`](research/spec_logfree_paired_shrink.md)).** The log-free result is Isochron Dating alone: it finds and dates a spike of c ≥ 10 from one checkpoint and a few fresh batches (MI300X proxy, 4 seeds, first-pass; it needs a second reader before the paper leans on it). It repairs nothing. A log-free v target for paired shrink (Option B) is being built as CPU code; the claim widens only if it passes the pass rule fixed in the spec.
 
 ## Prop 2: does the pre-spike level set the blind step?
 The blind step is where the spiked run's Σm²/Σv first falls below the clean twin's (`autopsy/head_to_head.py`, line
@@ -58,12 +60,24 @@ arithmetic on a gradient that dominates both sums, not a new result.
 `MASTER_DISCOVERY_PLAN.md` also says "step 11 at c = 10 and step 9 at c = 100". That does not match these two files
 (13 and 9, each the same at both c); its source is not recorded.
 
+**Closed: untestable after three attempts (Jasraj, 22 Dec).** (1) The κ form predicts 8.4 against 13 and 9. (2) The
+measured ρ0 form predicts 10.1 and 10.3 against 13 and 9 (both on the MI300X proxy, above). (3) The 2³ batch's
+ride-along (CUDA T4, 7 seeds, c = 30 at s = 1000; section below) was testable in 0 of 7 seeds: B0's Σm²/Σv at age 0
+was under 0.8 R0 in every seed, so the spike does not dominate both sums there, and the crossing came at age 1 in six
+seeds and 6 in one, against k* = 9.75 to 11.2. Prop 2 stays invariance-only, and no further attempts are made.
+
 ## Prop 3: how close the X4 echo came to the ceiling
 X4's none arm (`results/mi300x_2026-12-19/rml/x4_inj*/`, seed 1, constant step size 3×10⁻⁴ over 60 steps) measured the
 echo at z = 2, 6, 10 and 30 within 2.2% of Ψ(z) at both steps. The ceiling with these step sizes is
 D_eff = Σ_k lr_k (1−β1) r^k / √(1−β2) = 3×10⁻⁴ × 5.79 = 1.74×10⁻³ over 60 steps. At z = 30 (x = 45) the echo is
 1.685×10⁻³ and 1.682×10⁻³, 0.97 of D_eff, below it. That is one dose below saturation, read with X4's ±20% rule; it
-does not test that no dose exceeds D. Hence "indirect".
+does not test that no dose exceeds D. Hence "indirect" until the direct test below.
+
+**Direct test (CUDA T4, 22 Dec): holds.** The 2³ batch ran X4's none arm on each of 7 seeds at z = 30, 300, 3000 and
+30000 (x = 45 to 4.5×10⁷). Every echo is below D_eff = 1.736×10⁻³ and every echo at z ≥ 300 is above 0.90 D_eff:
+ratios 0.970 to 0.972 at z = 30, 0.998 at 300, 0.9985 at 3000, 0.9986 at 30000. So the ceiling is approached from below
+and not crossed across three decades of dose (section below). These are CUDA numbers; the MI300X reading above stays
+separate.
 
 ## The kernel scoring
 "Fit" is a misnomer: nothing is fitted. The script applies the rule frozen on 2026-11-21 in
@@ -378,3 +392,83 @@ the kernel: paired shrink keeps its form when the gradient is rescaled, and need
 
 - dose quantiles weighted by a Hutchinson estimate of diag(H), with x̄ taken over the same coordinates as the quantiles;
 - δ_aᵀHδ_b over the three arms, which three Hessian-vector products give.
+
+## Module-level 2³ and its ride-alongs (CUDA, Kaggle T4; never pooled with MI300X)
+
+Run 22 Dec on Kaggle 2 × T4, 11M model, planted spike `corrupt_batch` c = 30 at s = 1000, fork at τ = 0, 7 seeds. Every
+job carries a PASS session gate (`results/kaggle_module_2x3_2026-12-22/gates/`), and the Pl_0 replay equals B\* bit for
+bit. Scored in CI by `research/tests/test_module2x3_results.py` (PR #80) under the rules frozen in
+[`docs/research/spec_module_2x3.md`](research/spec_module_2x3.md). Y(a) = val(arm) − val(B\*) at s + 300, in nats;
+a = (QKV, MLP, LN), 1 = the group keeps the spiked moments. Every other parameter keeps the spiked moments in all eight
+arms.
+
+**Placebo floor.** σ_chaos = 1.317×10⁻⁷ nats (RMS of the per-seed SDs of four weight placebos; SD of all 28 pooled:
+1.203×10⁻⁷). The deterministic fork makes this floor tiny, so the 2σ half of the "real" rule is nearly empty here and
+the exact sign-flip test (smallest p with 7 seeds: 1/128 = 0.0078) does the work.
+
+**Mean Y(a) over 7 seeds**
+
+| 000 | 001 | 010 | 011 | 100 | 101 | 110 | 111 | full `U_mv` |
+|---|---|---|---|---|---|---|---|---|
+| 0.0104 | 0.0127 | 0.0277 | 0.0291 | 0.0150 | 0.0169 | 0.0334 | 0.0350 | 0.0010 |
+
+**Effects at s + 300 (scored)**
+
+| Effect | Mean | 95% BCa CI | Sign-flip p | Real |
+|---|---|---|---|---|
+| QKV | 0.00511 | [0.00360, 0.00657] | 0.0078 | yes |
+| MLP | 0.01755 | [0.01567, 0.01915] | 0.0078 | yes |
+| LN | 0.00179 | [0.00135, 0.00211] | 0.0078 | yes |
+| QKV × MLP | 0.00068 | [−0.00044, 0.00188] | 0.18 | no |
+| QKV × LN | −0.00008 | [−0.00027, 0.00013] | 0.26 | no |
+| MLP × LN | −0.00029 | [−0.00060, −0.00008] | 0.031 | yes (tiny) |
+| QKV × MLP × LN | 0.00018 | [−0.00007, 0.00078] | 0.27 | no |
+
+**Shapley shares and the unattributed residual**
+
+| Part | Mean (nats) | 95% BCa CI | Share of groups' part | Share of all damage `U_mv` removes |
+|---|---|---|---|---|
+| φ_MLP | 0.01761 | [0.01579, 0.01914] | 71.5% | 51.8% |
+| φ_QKV | 0.00517 | [0.00360, 0.00673] | 21.0% | 15.2% |
+| φ_LN | 0.00185 | [0.00160, 0.00220] | 7.5% | 5.4% |
+| groups, Y(111) − Y(000) | 0.02463 | [0.02377, 0.02547] | 100% | 72.5% |
+| outside, Y(000) − Y(full `U_mv`) | 0.00934 | [0.00677, 0.01127] | — | 27.5% |
+
+The three shares sum to Y(111) − Y(000), as Prop 5 states. By the spec's reading: three real main effects and small
+interactions, so the damage adds across groups, with MLP carrying most of it. MLP × LN passes the frozen rule
+(p = 0.031) but is 1.6% of the MLP effect, and the seven contrasts carry no multiple-test correction (at 0.05 / 7 it
+would not pass). The spec says a real interaction makes the 24-arm w/m/v-per-module variant worth asking for. This
+interaction is too small to justify that, so this note does not ask for it.
+
+**Secondary horizons (reported, not scored).** At s + 20 the groups' part is 0.309 nats and QKV × MLP is real (0.068);
+at s + 100 it is 0.0366 with QKV × MLP 0.0053 (p = 0.016). By s + 300 that coupling is gone: QKV and MLP interact early
+and the interaction fades.
+
+**Limitation: 28% unattributed.** The outside part, 0.0093 nats (27.5% of what `U_mv` removes), is held by the moments
+of `attn.c_proj`, `wte` (tied with `lm_head`) and `wpe`, which are in no group. It is reported as its own row. It is not
+folded into the baseline, and the 2³ does not say which of the three parameters holds it. The split is also between
+groups of moments (m and v together), for one planted spike type, one step and one model size.
+
+**Ride-along (a), direct ceiling test (Prop 3): holds.** D_eff = `damage_law.echo(1e9, lrs)` = 1.736×10⁻³ for every
+seed.
+
+| z (x = (1−β2)z²) | echo / D_eff, 7 seeds |
+|---|---|
+| 30 (45) | 0.9702 to 0.9718 |
+| 300 (4500) | 0.9977 to 0.9978 |
+| 3000 (4.5×10⁵) | 0.9985 |
+| 30000 (4.5×10⁷) | 0.9986 |
+
+Every ratio is ≤ 1.05 and every ratio at z ≥ 300 is ≥ 0.90, so the frozen rule says "holds" in 7 of 7. The seeds
+barely differ, because the echo of a planted uniform dose is mostly Adam's arithmetic. The test's strength comes from
+the three decades of dose, not from the seed count.
+
+**Ride-along (b), blind step (Prop 2): untestable.** Testable in 0 of 7 seeds (B0's Σm²/Σv at age 0 < 0.8 R0 in all).
+Observed k = 1 in six seeds and 6 in seed 3; k* = 9.75 to 11.2; κ value 8.37. The exact-value claim is not rescued.
+This is the third attempt. Prop 2 stays invariance-only, and no further attempts are made (Jasraj, 22 Dec).
+
+**Coordinate-level localization goes to the appendix (Jasraj, 22 Dec).** PR #58's C3 operator ran at c = 1, which is
+the wrong regime: the malignant regime is c = 10 and 30. It is kept as a negative result for the appendix and is not
+rerun at c = 10 or 30, so no GPU is spent on it. Bclamp's 47–79% band rewrite makes it a negative control only, not a
+fair repair baseline. The localizer picked nothing, or embeddings only, which confirms the coordinate-level negative
+result. The module-level 2³ above is the localization result the paper leads with.
