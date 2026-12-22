@@ -5,7 +5,7 @@ what has and has not been run.
 
 | Item | State |
 |---|---|
-| Kernel scoring on the prereg-v3 dose arms (`research/theory/fit_kernel.py`) | run 22 Dec on a Kaggle CPU kernel from commit b0bcb4f; the law does not hold by the frozen rule (below) |
+| Kernel scoring on the prereg-v3 dose arms (`research/theory/fit_kernel.py`) | run 22 Dec on a Kaggle CPU kernel from commit b0bcb4f; fails the frozen rule, but the test averaged the dose, so it is **inconclusive** (below) |
 | CPU tests (`research/tests/test_fit_kernel.py`) | **not run** (they run in CI once the branch has a PR) |
 | R-F2's frozen check against torch AdamW (`research/tests/test_coupling.py`) | on main since PR #37; passes in CI |
 | Module-level 2³ factorial (Prop 5) | spec'd in [`docs/research/spec_module_2x3.md`](research/spec_module_2x3.md) (τ = 0, Kaggle T4); **not run** |
@@ -53,6 +53,43 @@ Exploratory, as frozen: k of n cells, no p-values.
   the 10% and 90% quantiles of x the prediction spans 0.001 to 1.000, which brackets every measured π. **This is weak
   support at best:** the level check passes because the frozen rule evaluates the law at a mean that the tail
   dominates.
+
+### Diagnosis: the test averaged the dose, not the prediction
+Prop 1 is a law for one coordinate: each coordinate i has its own dose x_i and its own π(x_i). The frozen rule
+collapses the dose first. It takes x̄, the |u|-weighted mean of x_i over the hit coordinates
+(`research/autopsy/probes.py`, `dose_meter`), and evaluates the law once at that mean. π(x) is nonlinear and goes to
+1 as x grows, so π(x̄) is not the aggregate of the π(x_i). With a tail this heavy (x̄ ≈ 720,916 against a median of
+2.87 in seed 1, step 1000, Px10), that single evaluation lands at π ≈ 1 whatever the bulk of coordinates does. The
+failure above is real under the frozen rule, but it comes from the aggregation, so it is not a refutation of Prop 1.
+Prop 1 is unchanged.
+
+**The per-coordinate doses are not in the committed logs.** For each Px arm, `dose_meter` keeps only `num` and `den`
+(which give x̄), the unweighted 10/50/90% quantiles of x, and the triage features (`log_x_mean`, `frac_knee`, ...).
+The planted gradient G and the pre-spike v are not saved for the prereg-v3 dose arms. The safetensors under
+`results/mi300x_2026-12-19/extra/localizer/` come from other runs (spikes at steps 160 and 480, seeds 0 to 4). The
+corrected table can't be computed from these files.
+
+**Verdict: the mean-dose test of Prop 1 is inconclusive because the dose is heavy-tailed.** It neither supports nor
+refutes the per-coordinate law. Prop 1 stays untested under the correct aggregation.
+
+### Re-spec for a future run: binned dose
+To be frozen before the next run that logs it. The rule frozen on 2026-11-21 and its README stay as they are.
+
+- **Logging.** In `dose_meter`, for each Px arm, keep a histogram of x_i over the hit coordinates (G_i ≠ 0, window
+  steps pooled) in fixed log-spaced bins: 10⁻⁴ to 10⁹, 4 bins a decade, plus an underflow and an overflow bin.
+  Keep two weights per bin: the count and Σ|u_i| (the weight x̄ already uses). This adds no fork and stores a few
+  hundred numbers per arm.
+- **Prediction.** For each bin b, evaluate the kernel at the bin's geometric centre x_b, giving the A_none, A_v and
+  A_mv that `coupling.predict` computes inside. It returns only π and R_v, and it is frozen, so a new helper exposes
+  them. Then aggregate the per-bin loss terms, not the dose:
+  π_agg = 1 − Σ_b w_b (A_none² − A_mv²) / Σ_b w_b (A_v² − A_mv²) and R_v,agg = Σ_b w_b A_v² / Σ_b w_b A_mv², with
+  w_b = Σ|u_i|. This mirrors the measured π, which is a ratio of loss differences summed over all coordinates. A
+  plain weighted mean of the per-bin π is reported beside it, not scored.
+- **Assumption, stated.** The |u| weight stands in for each coordinate's share of the loss, i.e. curvature times
+  displacement. Curvature is not logged. If the localizer's HVP is run on the same fork, weighting each bin by its
+  curvature checks this assumption.
+- **Scoring.** L-a, L-b, L-c and the R_v check as frozen, with π_agg and R_v,agg in place of the values at x̄.
+  Report k of n cells and every seed's residual.
 
 The script's full output follows.
 

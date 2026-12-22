@@ -13,7 +13,7 @@ fork, each of the 8 hybrid outcomes is identified by one run, and the Shapley sh
 
 | Item | Value |
 |---|---|
-| Platform | Kaggle, 2 × T4 (CUDA). The Δ = 0 gate passed there for Runner A: noop, `lr_bump` and `corrupt_batch` forks, in-process and across processes ([`kaggle_11m_results.md:14`](kaggle_11m_results.md)). It runs again at the start of this batch; a nonzero Δ stops the batch. |
+| Platform | Kaggle, 2 × T4 (CUDA). The Δ = 0 gate passed there for Runner A: noop, `lr_bump` and `corrupt_batch` forks, in-process and across processes ([`kaggle_11m_results.md:14`](kaggle_11m_results.md)). It runs again at the start of every session of this batch, and each job is tagged with its gate; a nonzero Δ stops the batch. The analysis scores a seed only if its job carries a PASS gate tag. |
 | Model and trunk | Runner A's 11M config: prereg-v3's `t1_pilot/config.yaml`, batch 32 × grad_accum 2, clip off, `max_steps` 2000 (the LR schedule must match Runner A's, so `max_steps` is not shortened). |
 | Spike | `corrupt_batch`, c = 30, width 1, at step s = 1000. (s = 1800 is out: 300 steps after it pass the end of the schedule.) |
 | Seeds | 1 to 7, as Runner A. |
