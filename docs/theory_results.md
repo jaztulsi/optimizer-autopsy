@@ -25,10 +25,12 @@ what has and has not been run.
 | 1. Spike kernel (R-F2) | A per-coordinate lemma: the kernel gives each coordinate's displacement and protection share π(x). No aggregate loss-level claim | X4 matched the per-coordinate displacement within 2.2% (none and undo-v arms). The aggregate needs a curvature weight that the logs do not identify, and no zero-parameter method recovers it (kernel-fix research, below) |
 | 2. Blind step | Invariance only: the crossing does not move with spike size (one seed). The exact step is untestable after three attempts; no further attempts | Proxy, MI300X, seed 1337: crossing at 13 (spike at 1000) and 9 (spike at 1800), the same at c = 10 and c = 100. No formula predicts the exact step (below). The 2³ ride-along (CUDA T4) was testable in 0 of 7 seeds |
 | 3. Ceiling | Directly confirmed, 7/7 seeds, echo / D_eff 0.970 to 0.999 | CUDA T4 (11M, planted c = 30 trunk, s = 1000), X4's none arm at z = 30, 300, 3000 and 30000: every ratio ≤ 1.05 and every ratio at z ≥ 300 ≥ 0.90 (below). The MI300X X4 reading (0.97 at z = 30) stays separate |
-| 4. Paired shrink | The proof holds | The operation m' = m√(v'/v) pre-exists (C-DQN's `PopArt_rescale`); the novelty is its use as a spike repair |
+| 4. Paired shrink | The proof holds. A lemma and a mechanism check, presented as a log-based edit, not a method to deploy; undo of m and v is the better log-based repair | Measured only with a v target from the RML undo log (Kaggle 11M, c = 30: about 75% of the no-repair damage removed, below no repair in 14 of 14 seed cells). The operation m' = m√(v'/v) pre-exists (C-DQN's `PopArt_rescale`); the novelty is its use as a spike repair |
 | 5. Module 2³ | Tested and supported | Kaggle T4 (CUDA), 7 seeds, τ = 0: each hybrid identified by one run (placebo floor 1.3×10⁻⁷ nats), Shapley shares sum to Y(111) − Y(000); three real main effects, small interactions (below) |
 
 **The intro must not claim that the blind step lands at 8 to 13.** It may say the ceiling was confirmed directly, on CUDA T4 at one model size and one spike step.
+
+**No log-free repair is claimed (Jasraj, 22 Dec: Option A of [`spec_logfree_paired_shrink.md`](research/spec_logfree_paired_shrink.md)).** The log-free result is Isochron Dating alone: it finds and dates a spike of c ≥ 10 from one checkpoint and a few fresh batches (MI300X proxy, 4 seeds, first-pass; it needs a second reader before the paper leans on it). It repairs nothing. A log-free v target for paired shrink (Option B) is being built as CPU code; the claim widens only if it passes the pass rule fixed in the spec.
 
 ## Prop 2: does the pre-spike level set the blind step?
 The blind step is where the spiked run's Σm²/Σv first falls below the clean twin's (`autopsy/head_to_head.py`, line

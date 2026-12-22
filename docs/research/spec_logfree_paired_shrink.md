@@ -4,6 +4,9 @@ Jasraj, 22 Dec 2026: either narrow the log-free claim to Isochron Dating alone, 
 for paired shrink. Both options are written out here before one is chosen. Nothing here spends GPU time. Runner B
 (124M) is not priced and the box is not requested until this is settled.
 
+**Decision (Jasraj, 22 Dec): Option A's wording now; Option B's CPU code and tests next, as one PR. The Kaggle run waits
+for a separate go-ahead.**
+
 ## The gap
 
 Paired shrink edits m after v is changed: `m' = s·m`, `s = min(1, √(v_after / v_before))`

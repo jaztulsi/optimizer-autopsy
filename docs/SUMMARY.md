@@ -1,6 +1,6 @@
 # Optimizer Autopsy: the project in one place
 
-*Updated 2026-12-20. Two versions: a short one (under 2,000 characters) and a long one. Both describe the
+*Updated 2026-12-22. Two versions: a short one (under 2,000 characters) and a long one. Both describe the
 project itself: the idea, what is new about it, how it is built, and what it has found so far. Update both
 together whenever the code or the results change.*
 
@@ -29,12 +29,12 @@ direct, m-echo and v-stall parts.
 **Built and run (to 2026-12-22).**
 - Harness: Δ = 0 on CUDA and the AMD MI300X.
 - Frozen replication (small model, seven new seeds): all five primary predictions pass.
-- A real spike (c = 1) leaves no lasting damage (mean +0.0004 nats). Clearing v after it does harm.
+- A real spike (c = 1) leaves no lasting damage (mean +0.0004 nats). Clearing v after it harms.
 - At planted 10× and 30× doses, v cancels most of m's damage, so undoing v alone is worse than nothing; undoing
   m+v removes nearly all of it.
 - No repair clearly helps at the real spike. RML-2 as built is worse in every seed.
-- Exploratory (3 seeds): shrinking m along with v removes undo-v's harm.
-- CUDA, c = 30, 7 seeds: MLP moments hold 72% of grouped damage; echo stays below its ceiling.
+- Exploratory (3 seeds, v from log): shrinking m too removes undo-v's harm.
+- CUDA, c = 30, 7 seeds: MLP moments hold 72% of group damage; echo stays under its ceiling.
 - Limits: one spike kind, none natural.
 
 ---
@@ -202,7 +202,7 @@ predictions pass at one-sided α = 0.025:
 **Exploratory follow-ups (same box, 2026-12-20; proxy; not pre-registered).** Evidence:
 [`results/mi300x_2026-12-19/`](../results/mi300x_2026-12-19/). Damage is the held-out loss gap in nats.
 - **Shrinking m along with v removes undo-v's harm** (seeds 1–3, c = 30, steps 1000 and 1800). After undoing v, m is
-  scaled by min(1, √(v after / v before)). End damage is 0.003–0.012, against 0.178–0.816 for undoing v alone and
+  scaled by min(1, √(v after / v before)). The v level came from the RML undo log; the log-free version is untested. End damage is 0.003–0.012, against 0.178–0.816 for undoing v alone and
   0.021–0.034 for doing nothing. It meets its bar (within 0.005 of no repair) in every seed. Undoing m+v is still better
   (−0.001 to 0.006). This shows that shrinking both is enough, not that the square-root ratio is the reason.
 - **Long, mild junk: inconclusive** (seeds 2–4; 100 steps with a quarter of the rows replaced by repeated text,
