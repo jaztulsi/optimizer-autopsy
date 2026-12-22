@@ -9,6 +9,7 @@ result JSON only (no GPU). Exploratory, no p-values. CPU test: research/tests/te
 from __future__ import annotations
 
 import itertools
+import statistics
 import sys
 
 from research.analysis import prereg_v3 as pv
@@ -71,11 +72,14 @@ def cell(runs, name, c, b1, b2, horizon) -> dict:
         if row:
             seeds[k] = row
     used = [r for r in seeds.values() if r["pi_meas"] is not None]
-    out = {"seeds": seeds, "n": len(used), "pi_meas": None, "pi_pred": None, "gap": None, "L_a": "not testable"}
+    out = {"seeds": seeds, "n": len(used), "pi_meas": None, "pi_pred": None, "gap": None, "median_gap": None}
+    out["L_a"] = "not testable"
     if len(used) >= 2:
+        gaps = [abs(r["pi_meas"] - r["pi_pred"]) for r in used]
         out["pi_meas"] = _mean([r["pi_meas"] for r in used])
         out["pi_pred"] = _mean([r["pi_pred"] for r in used])
-        out["gap"] = _mean([abs(r["pi_meas"] - r["pi_pred"]) for r in used])
+        out["gap"] = _mean(gaps)
+        out["median_gap"] = statistics.median(gaps)  # not scored; a mean far above it means a few seeds drive the gap
         if out["gap"] <= LA_TOL:
             out["L_a"] = "pass"
         elif out["pi_meas"] - out["pi_pred"] > LA_TOL:  # L-c: keeping v inflated can only push pi_meas down
@@ -116,20 +120,23 @@ def markdown(sc: dict) -> str:
         f"(the law holds only if all do). L-b: {sum(o['same_order'] for o in sc['order'])} of {len(sc['order'])} "
         f"pairs with a predicted order fall in it; {sc['order_skipped']} pairs skipped for lack of a prediction.",
         "",
-        "| Cell | c (as at beta2 = 0.95) | seeds | pi measured | pi predicted | mean gap | L-a | R_v fails |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Cell | c (as at beta2 = 0.95) | seeds | pi measured | pi predicted | mean gap | median gap | L-a "
+        "| R_v fails |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for (label, eq), v in sc["cells"].items():
         rv = [r["Rv_fail"] for r in v["seeds"].values() if r["Rv_fail"] is not None]
         lines.append(
-            f"| {label} | {eq} | {v['n']} | {f(v['pi_meas'])} | {f(v['pi_pred'])} | {f(v['gap'])} | {v['L_a']} | "
-            f"{sum(rv)} of {len(rv)} |"
+            f"| {label} | {eq} | {v['n']} | {f(v['pi_meas'])} | {f(v['pi_pred'])} | {f(v['gap'])} | "
+            f"{f(v['median_gap'])} | {v['L_a']} | {sum(rv)} of {len(rv)} |"
         )
-    lines += ["", "| Cell | c | seed | x_bar | pi measured | pi at x_bar | at x q10 | at x q90 |", "|---" * 8 + "|"]
+    head = "| Cell | c | seed | x_bar | pi measured | pi at x_bar | residual (meas - pred) | at x q10 | at x q90 |"
+    lines += ["", head, "|---" * 9 + "|"]
     for (label, eq), v in sc["cells"].items():
         for k, r in v["seeds"].items():
+            res = None if r["pi_meas"] is None else r["pi_meas"] - r["pi_pred"]
             lines.append(
-                f"| {label} | {eq} | {k} | {r['x']:.4g} | {f(r['pi_meas'])} | {f(r['pi_pred'])} | "
+                f"| {label} | {eq} | {k} | {r['x']:.4g} | {f(r['pi_meas'])} | {f(r['pi_pred'])} | {f(res)} | "
                 f"{f(r['pi_q10'])} | {f(r['pi_q90'])} |"
             )
     return "\n".join(lines) + "\n"

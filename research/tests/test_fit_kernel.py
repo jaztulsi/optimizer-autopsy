@@ -37,6 +37,8 @@ def test_score_passes_on_the_law_and_fails_off_it():
     assert sc["order"] and all(o["same_order"] for o in sc["order"])
     assert "16 of 16" in fk.markdown(sc)
     low, high = fk.score(_runs(-0.2)), fk.score(_runs(0.2))
+    assert all(v["median_gap"] == pytest.approx(0.2, abs=1e-6) for v in high["cells"].values())
+    assert "| -0.200 |" in fk.markdown(low)  # the per-seed residual column
     assert low["L_a_passed"] == high["L_a_passed"] == 0
     assert low["cells"]["E1 1000", 10]["L_a"] == "miss: known bias direction"
     assert high["cells"]["E1 1000", 10]["L_a"] == "miss: contradicts"
