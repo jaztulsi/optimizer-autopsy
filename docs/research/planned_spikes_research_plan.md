@@ -3,8 +3,39 @@
 Research agent, 2026-12-18. One place for the whole line of work. Build details stay in `spec_clean_kick.md` (Revision 5).
 **Approved by Jasraj:** coding, and one seed of stages 0 and 1 including the beta1 dip, beta2 = 0.999, and
 ideas 1 to 3 (19 Dec, "Add all three"), 5 and 6 (19 Dec).
-**Not approved:** ideas 4 and 7, stage 2, three seeds, commits, any GPU session. Nothing is built or run.
+**Not approved:** ideas 4 and 7, stage 2, three seeds. Stages 0 and 1 and ideas 1 to 3, 5 and 6 ran on seed 1 on the MI300X in
+the 19–20 Dec session (UTC) (`research/autopsy/clean_kick.py`); the verdict below is a stop.
 Labels: [K] published, [M] derived here and not independently checked, [S] speculative.
+
+## Verdict, seed 1: stop (checked 22 Dec 2026)
+Run: MI300X, seed 1, the 19–20 Dec session (UTC); `results/mi300x_2026-12-19/extra/clean_kick/clean_kick.json` and `clean_kick.log`, made by
+`research/autopsy/clean_kick.py`. Δ = 0 gate: 0.0. One seed is a go or no-go, never a claim.
+
+**Stage 1 fails in all 4 cells.** Val loss at +500 minus the clean run, nats; a cell goes only if kick + repair beats
+smooth LR by the margin (the shuffled-order SD of that cell, or 0.0047 where noted).
+
+| Cell | kick | kick + repair | smooth LR | margin | go |
+|---|---|---|---|---|---|
+| β2 = 0.95, step 160 | +0.0138 | +0.0045 | −0.0111 | 0.0088 | no |
+| β2 = 0.95, step 1000 | −0.0014 | −0.0012 | −0.0002 | 0.0047 | no |
+| β2 = 0.999, step 160 | −0.0044 | +0.0000 | −0.0152 | 0.0086 | no |
+| β2 = 0.999, step 1000 | −0.0003 | −0.0008 | −0.0004 | 0.0050 | no |
+
+- **Idea 5's stop rule fires.** The swap ceiling (kicked weights, clean m and v) does not beat smooth LR by 0.0047 at
+  +500 (β2 = 0.95, the only setting it ran at): +0.0023 against −0.0111 at step 160, and −0.0012 against −0.0002 (a gap of 0.0010) at step 1000. So no memory
+  repair is likely to make a planned spike pay at this setting, and memory repair for planned spikes stops here.
+- **Idea 6:** our paired repair beats "put the old memory back" by 0.0073 at step 160 (+0.0045 against +0.0118), but
+  not at step 1000, where the old memory is better by 0.0016. The memory damage alone (reverse swap) is small: +0.0037
+  and −0.0008.
+- **Idea 3 (twins)** fails at every horizon (50, 150, 500) in both cells.
+- **Idea 2 (ringdown)** passes its halving check at steps 160 and 400 and fails at 700 and 1000; its size and frequency
+  rules both fail.
+- **Stage 0** picked kicks of 10 at step 160 and 3 at step 1000.
+- **Caveat:** every shuffled-order fork ended 0.027 to 0.087 nats below the clean run, so reading the text in order
+  costs more than any arm here gains or loses.
+
+Stages 2 and 3 do not run. Ideas 4 and 7 stay unapproved. The code and its CPU test are kept so the stop can be
+reproduced.
 
 ## The question
 Can we cause a small spike on purpose, clean up what it leaves in Adam's memory, and end up better than plain training
