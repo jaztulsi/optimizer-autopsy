@@ -127,9 +127,11 @@ B0 and 0 if from B\*. `Y(a)` is the 300-step held-out loss of the fork started f
 **Groups** (names in `model/nanogpt.py`; a bias, if the config has one, goes with its module): QKV = `attn.c_attn`;
 MLP = `mlp.c_fc` and `mlp.c_proj`; LN = `ln_1`, `ln_2`, `ln_f`.
 
-**Fixed for every arm (to be pre-registered; proposed values):** the weights w, taken from B0; the moments of every
-other parameter (`wte`, which is tied with `lm_head` and counted once, `wpe`, `attn.c_proj`), taken from B0; the fork
-step, a stated lag τ after the spike (not yet chosen); the data slots, the RNG state and the LR.
+**Fixed for every arm (pre-registered in `docs/research/spec_module_2x3.md`):** the weights w, taken from B0; the
+moments of every other parameter (`wte`, which is tied with `lm_head` and counted once, `wpe`, `attn.c_proj`), taken
+from B0; the fork step, lag **τ = 0** (the top of the step after the spike, as in the undo arms `U_mv@0`); the data
+slots, the RNG state and the LR. τ = 3 is an optional robustness arm. τ = k\* is not used: by the blind step the
+moments are healthy again (Prop 2), so a swap there has nothing left to move.
 
 **Statement.** With a deterministic fork (two runs from one state agree bit for bit):
 1. each Y(a) is identified by one run, and so is every contrast of the eight: main effects, interactions and Shapley
