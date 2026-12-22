@@ -63,8 +63,9 @@ rests on the other six seeds.
   the third.
 - **S2, π against β1 (c = 10, step 1800, 3 seeds):** 0.893 at β1 = 0.8, 0.877 at 0.9, 0.862 at 0.95. π falls as β1
   rises, the order the hand theory gives. Seed 0 had shown the opposite at step 160.
-- **S3, SPAM's cost comes from its reset:** `Bspam_reset` ends +0.0231 nats above `Bspam_clip`, bootstrap interval
-  [0.0204, 0.0260], positive in all 7 seeds. By the plan this carries no claim.
+- **S3, SPAM's cost comes from its reset (read at step 1998, horizon 999, as the plan sets):** `Bspam_reset` ends
+  +0.0231 nats above `Bspam_clip`, bootstrap interval [0.0204, 0.0260], positive in all 7 seeds. At step 1999, the step
+  the repair battery below uses, it is +0.0259, also positive in 7 of 7. By the plan this carries no claim.
 
 **v2's rules on seeds 1 to 4 (H-A2: seeds 1 to 3):**
 
@@ -82,7 +83,9 @@ H-B, H-C, H-E and H-F include c = 1, where the damage is close to zero and a rat
 
 ## Repair battery at the real spike (c = 1, lag 3)
 
-Fix minus doing nothing, in nats, mean over 7 seeds. Below zero means the fix helped. In brackets: how many of the 7
+Fix minus doing nothing, in nats, at step 1999 (S3 above is read at step 1998), mean over 7 seeds. At step 1999 the
+SPAM rows include SPAM's reset on the last step: full SPAM injected at step 1000 is +0.0292 here and +0.0265 at step
+1998. Below zero means the fix helped. In brackets: how many of the 7
 seeds it helped. Descriptive only.
 
 | Arm | step 1000 | step 1800 |

@@ -3,7 +3,7 @@
 Draft by Edmund Eric Gah, 2026-12-22, for Eknoor to fold into the setup section and the appendix. Every setting below
 is the one the prereg-v3 runs used (MI300X, seeds 1 to 7, `results/mi300x_2026-12-19/prereg_v3/`), read from the
 result files' stamps and branch records, not from the code defaults. `{cite:key}` keys follow
-`master-research/references.bib`; two keys are missing from it (see the open items at the end).
+`master-research/references.bib`, which now has every key used here.
 
 ---
 
@@ -85,11 +85,12 @@ Recomputed from the raw result files with a script that shares no code with the 
 - **Kaggle 11M note** (`docs/research/kaggle_11m_results.md`): the A1 regime map (no repair, `Bvreset`, ZClip, both
   cases, 5 seeds) and the SPAM comparison (0.0492 against 0.0209 at step 1,000; 0.0225 against 0.0217 at 1,800) match.
 
-## Open items
+## Open items (resolved 2026-12-22)
 
-1. `references.bib` has no entries for PaLM or OPT; this draft uses `chowdhery2022palm` and `zhang2022opt` as keys.
-2. The remedy table and S3 are read at different steps (1,999 and 1,998) without saying so. Both are fine, but each
-   should name its step. At step 1,999 the SPAM rows include the reset on the last step: full SPAM at injection step
-   1,000 is +0.0292 there and +0.0265 at 1,998.
-3. The Kaggle note's SPAM sentence compares at the planted dose c = 30 (`Px30|Bspam` against `Px30`). The sentence
-   should say so, since at c = 1 SPAM was not run there.
+1. `references.bib` now has `chowdhery2022palm` (PaLM, JMLR 2023, arXiv 2204.02311) and `zhang2022opt` (OPT, arXiv
+   2205.01068).
+2. `docs/prereg_v3_results.md` now names its steps: S3 is read at step 1,998 (horizon 999), with +0.0259 at 1,999; the
+   repair battery is read at step 1,999, and its note says the SPAM rows there include the last-step reset (+0.0292 at
+   1,999, +0.0265 at 1,998).
+3. `docs/research/kaggle_11m_results.md` now says its SPAM comparison is at the planted dose c = 30 (`Px30|Bspam`
+   against `Px30`), and that SPAM was not run at c = 1 in that batch.
