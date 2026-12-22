@@ -105,11 +105,12 @@ def test_distribution_score_counts_inside_the_iqr():
 
 
 def test_triage_stump_finds_a_dose_split_and_reports_a_negative():
-    # malignant exactly when c > 1: the dose features separate it (here x is the same in every arm, so it does not)
+    # malignant exactly when c > 1: the dose features separate it (flat: x is the same in every arm, so they do not).
+    # E1 has seeds 1-7, the other cells 1-3, as in the logs: "seven" scores the E1 cells only
     def runs_with(dose_dependent_x):
         runs = {}
-        for name, b1, b2, h, cs in CELLS.values():
-            for k in (1, 2, 3):
+        for label, (name, b1, b2, h, cs) in CELLS.items():
+            for k in range(1, 8) if label.startswith("E1") else (1, 2, 3):
                 arms = {}
                 for c in (1, *cs):
                     s = c**2 if dose_dependent_x else 1.0
@@ -118,11 +119,13 @@ def test_triage_stump_finds_a_dose_split_and_reports_a_negative():
         return runs
 
     sc = tfs.score(runs_with(True))
-    assert sc["floor"]["testable"] and sc["floor"]["acc"] == 1.0 and sc["floor"]["beats_majority"]
-    assert sc["floor"]["confusion"] == [[24, 0], [0, 48]]
-    assert "beats" in tfs.markdown(sc)
+    for scope, (benign, seeds) in (("seven", (14, 7)), ("all", (32, 7))):
+        v = sc["floor"][scope]
+        assert v["testable"] and v["acc"] == 1.0 and v["beats_majority"] and len(v["seeds"]) == seeds
+        assert v["confusion"] == [[benign, 0], [0, 2 * benign]]
+    assert "beats" in tfs.markdown(sc) and "7-seed cells" in tfs.markdown(sc)
     flat = tfs.score(runs_with(False))
-    assert not flat["floor"]["beats_majority"] and "negative result" in tfs.markdown(flat)
+    assert not flat["floor"]["all"]["beats_majority"] and "negative result" in tfs.markdown(flat)
 
 
 def test_triage_x_c_matches_prop_3():

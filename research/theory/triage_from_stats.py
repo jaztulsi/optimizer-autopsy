@@ -24,6 +24,7 @@ way; otherwise it is reported as a negative result. CPU test: research/tests/tes
 
 from __future__ import annotations
 
+import itertools
 import math
 import sys
 
@@ -106,12 +107,12 @@ def loso(rows, label) -> dict:
 
 
 def score(runs: dict) -> dict:
+    """Both labels, on the 7-seed cells (the cells with a seed 7: E1) and on all cells."""
     rows = dataset(runs)
-    return {
-        "rows": rows,
-        "floor": loso(rows, lambda r: int(r["y_none"] > r["floor"])),
-        "nats": loso(rows, lambda r: int(r["y_none"] > THRESHOLD)),
-    }
+    seven = {r["cell"] for r in rows if r["seed"] == 7}
+    scopes = {"seven": [r for r in rows if r["cell"] in seven], "all": rows}
+    labels = {"floor": lambda r: int(r["y_none"] > r["floor"]), "nats": lambda r: int(r["y_none"] > THRESHOLD)}
+    return {"rows": rows} | {k: {s: loso(rs, lab) for s, rs in scopes.items()} for k, lab in labels.items()}
 
 
 def _rule(rule) -> str:
@@ -122,9 +123,11 @@ def _rule(rule) -> str:
 
 def markdown(sc: dict) -> str:
     lines = ["### Triage from free stats (exploratory, leave-one-seed-out one-split stump)", ""]
-    for key, what in (("floor", "Y(none) > 2 sigma_chaos"), ("nats", f"Y(none) > {THRESHOLD} nats")):
-        v = sc[key]
-        lines.append(f"**Label {what}:** {v['n']} rows, {v['malignant']} malignant, seeds {v['seeds']}.")
+    labels = (("floor", "Y(none) > 2 sigma_chaos"), ("nats", f"Y(none) > {THRESHOLD} nats"))
+    scopes = (("seven", "7-seed cells"), ("all", "all cells"))
+    for (key, what), (scope, where) in itertools.product(labels, scopes):
+        v = sc[key][scope]
+        lines.append(f"**Label {what}, {where}:** {v['n']} rows, {v['malignant']} malignant, seeds {v['seeds']}.")
         if not v["testable"]:
             lines += ["Not testable: one class or one seed.", ""]
             continue
@@ -145,7 +148,7 @@ def markdown(sc: dict) -> str:
               "|---" * 9 + "|"]
     for r in sc["rows"]:
         x = " | ".join(f"{v:.3g}" for v in r["x"])
-        lines.append(f"| {r['cell']} | {r['c']:g} | {r['seed']} | {x} | {r['y_none']:.4f} | {r['floor']:.4f} |")
+        lines.append(f"| {r['cell']} | {r['c']:g} | {r['seed']} | {x} | {r['y_none']:.4f} | {r['floor']:.2g} |")
     return "\n".join(lines) + "\n"
 
 
