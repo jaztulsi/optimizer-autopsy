@@ -38,7 +38,8 @@ def test_quantile_functions_honour_the_logged_quantiles():
     f = kf.qf_pc(*Q)
     for p, q in zip((0.1, 0.5, 0.9), Q):
         assert f(p) == pytest.approx(q)
-    assert kf.bins(kf.qf_ln(*Q), cdk.LN_BINS) == pytest.approx(cdk.bins_ln(*Q))
+    for a, b in zip(kf.bins(kf.qf_ln(*Q), cdk.LN_BINS), cdk.bins_ln(*Q), strict=True):
+        assert a == pytest.approx(b)
 
 
 def test_alpha_star_recovers_a_planted_weight_exponent():
