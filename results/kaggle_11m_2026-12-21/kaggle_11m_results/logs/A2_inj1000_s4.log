@@ -1,0 +1,15 @@
+GPU: Tesla T4
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] B*: val@end=2.806049176624843 survival=1
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] Px10: val@end=2.817227397646223 survival=1
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] Px10|U_v@0: val@end=2.833157696894237 survival=1
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] Px10|U_mv@0: val@end=2.809181089912142 survival=1
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] Px10|Paired@0: val@end=2.8128604761191776 survival=1
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] Px10|Bzclip: val@end=2.8172271081379483 survival=1
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] Px10|Bspam: val@end=2.841778116566794 survival=1
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] Px30: val@end=2.8278999030590057 survival=1
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] Px30|U_v@0: val@end=2.983051440545491 survival=1
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] Px30|U_mv@0: val@end=2.8105288445949554 survival=1
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] Px30|Paired@0: val@end=2.815205612352916 survival=1
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] Px30|Bzclip: val@end=2.8278986385890414 survival=1
+[corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair] Px30|Bspam: val@end=2.8594404671873366 survival=1
+/kaggle/working/kaggle_11m_results/A2_inj1000_s4/corrupt_batch_w1_inj1000_seed4_b0.9-0.95_repair.json
