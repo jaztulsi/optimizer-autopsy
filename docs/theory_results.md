@@ -12,6 +12,10 @@ what has and has not been run.
 | Blind step from the logged pre-spike level (Prop 2) | checked 22 Dec on the committed head-to-head files; **does not predict** the 13 vs 9 split (below) |
 | Direct ceiling test and blind-step baseline (Props 3, 2) | spec'd as ride-alongs of the 2³ batch; **not run** |
 | Proof and prior-art review (Research Agent, 22 Dec) | done; the proofs hold, wording fixes applied |
+| Coarse-dose kernel on the logged quantiles (`research/theory/coarse_dose_kernel.py`) | written; zero-GPU, runs in CI on the committed logs (below) |
+| Distribution of π(x_i) against measured π (`research/theory/distribution_kernel.py`) | written; runs in CI (below) |
+| Triage from free stats (`research/theory/triage_from_stats.py`) | written; runs in CI, leave-one-seed-out (below) |
+| Prior-art positioning (Gao, Bai, Xu) | [`docs/theory/prior_art_positioning.md`](theory/prior_art_positioning.md) |
 
 ## Paper framing (Jasraj, 22 Dec)
 
@@ -231,3 +235,32 @@ L-a: 14 of 16 testable cells pass (the law holds only if all do). L-b: 0 of 0 pa
 | E2 0.99 ten | 30 | 1 | 1.993e+05 | 0.970 | 1.000 | -0.030 | 0.024 | 1.000 |
 | E2 0.99 ten | 30 | 2 | 1.128e+05 | 0.966 | 1.000 | -0.034 | 0.021 | 1.000 |
 | E2 0.99 ten | 30 | 3 | 4.811e+05 | 0.968 | 1.000 | -0.032 | 0.026 | 1.000 |
+
+## Coarse-dose extension (zero GPU, committed logs only)
+
+The R-F2 test above is an aggregation artifact, not a refutation: it applied the per-coordinate law at x̄, which
+the tail pins at π ≈ 1. The logs hold x̄ and the unweighted 10/50/90% quantiles of x over the hit coordinates
+(`dose_meter`), not per-coordinate x. Three scripts use only those. All are exploratory, have zero fitted
+parameters in the law, and run in CI on `results/mi300x_2026-12-19/prereg_v3` (`research/tests/test_coarse_dose.py`
+prints their tables into the CI log). `propositions.md` and `coupling.py` are unchanged.
+
+**Coarse-dose kernel** (`coarse_dose_kernel.py`). The dose histogram is rebuilt from (q10, q50, q90) in two ways: `pc`,
+a density constant in log x between the quantiles (6 bins), and `ln`, a log-normal fitted to q50 and the 10–90
+spread (7 equal-probability bins). Prop 1's π(x) is applied per bin and the bins are combined with the PR #73 rule
+unchanged (|u|-weighted ratio of sums). Per-bin |u| is not logged; it is modelled as Adam's step on a coordinate of
+dose x, and the x̄ that model implies is printed beside the logged x̄ as a check. The gap between `pc` and `ln` is the
+reconstruction's sensitivity.
+
+**Distribution of π(x_i)** (`distribution_kernel.py`). π is increasing in x in every cell (a CPU test checks this on a
+grid), so the 10/50/90% quantiles of π(x_i) across coordinates are π at the logged x quantiles, exactly. The table
+asks whether each seed's measured π, one aggregate per arm, lies inside the predicted interquartile range (IQR from
+each reconstruction) and inside the predicted 10–90% range.
+
+**Triage from free stats** (`triage_from_stats.py`). Features are Prop 3's phase-boundary distances log(x̄/x_c),
+log(q50/x_c), log(q90/x_c) with x_c = ((1−β1)/(1−β1/√β2))², and the memory left in v, horizon·(1−β2). Label:
+malignant if Y(none) > 2σ_chaos at the cell's last probe (also scored at `repair/triage.py`'s 0.01 nats). A one-split
+stump is fitted and scored leave-one-seed-out against the majority rule. No cell has a probe 300 steps after
+the spike, so the label is read at the last probe (19 to 999 steps after). ρ0 is not logged in the
+prereg-v3 files and is left out. If the stump does not beat the majority rule, it is reported as a negative result.
+
+Results: filled from the CI log of the PR that adds these scripts.
