@@ -828,8 +828,10 @@ repaired afterwards, beat reaching the same learning rate smoothly? Spec: `docs/
 `docs/research/cycle_2_planned_spikes.md`. Stages, each gated on the one before: 0 find the spike threshold; 1 kick +
 repair against smooth LR; 2 kick, repair, then a higher LR, against warmup; 3 three seeds.
 **Status:** exploratory. Not part of prereg-v3, which is frozen. A claim in the paper needs its own tagged
-preregistration before stage 3. Jasraj approved coding and one seed. Seed 1 ran on 20 Dec (UTC):
-its own log says "no" in all four cells, and nobody has checked that result yet. On 18 Dec Jasraj also
+preregistration before stage 3. Jasraj approved coding and one seed. Seed 1 ran on 20 Dec (UTC) and was checked on 22 Dec: **stop**. Stage 1 fails in all four
+cells, and idea 5's swap ceiling does not beat smooth LR by 0.0047 nats at +500 (β2 = 0.95: +0.0023 vs −0.0111 at step
+160; a gap of 0.0010 at step 1000). Memory repair for planned spikes stops at this setting, and stages 2 and 3 do not
+run. Verdict: `docs/research/planned_spikes_research_plan.md`, section "Verdict, seed 1". On 18 Dec Jasraj also
 approved two added checks (spec revision 3): a beta1 dip as the spike in stage 0, and stage 1 repeated at beta2 = 0.999.
 On 19 Dec Jasraj approved three more for one seed (spec revision 4): the two-knob test, the ringdown meter and the
 plus/minus twins. Later that day Jasraj added the swap ceiling and
