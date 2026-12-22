@@ -54,7 +54,8 @@ ZClip and SPAM only at the real spike (c = 1, lag 3).
   with clipping off, and 0.62 vs about 0 in the clipped 3-step surge.
 - **ZClip vs paired shrink: no general ranking.** At c = 30 paired shrink ends lower. In A1's unclipped one-step case
   ZClip ends slightly lower (0.0037, sd 0.0047, vs 0.0050, sd 0.0020; n = 5), within noise.
-- **SPAM is worse than no repair at step 1000** (0.0492 vs 0.0209) and close to it at 1800 (0.0225 vs 0.0217). This
+- **SPAM is worse than no repair at step 1000** at the planted dose c = 30 (`Px30|Bspam` against `Px30`; SPAM was not
+  run at c = 1 in this batch): 0.0492 vs 0.0209, and close to it at 1800 (0.0225 vs 0.0217). This
   SPAM restarts its warmup clock at the fork (`start=inject_step`, the clock fixed in PR #43), so the old warmup bug
   does not explain it. SPAM ran with default settings; this is one setting on one model, not a verdict on SPAM.
 
