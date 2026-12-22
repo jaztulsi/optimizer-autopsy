@@ -1,19 +1,20 @@
 # The Afterlife of a Loss Spike — draft of the results-independent sections
 
-Draft v0, 2026-12-10. Covers the introduction, related work, method and setup, the parts PLAN_V8 §2.6 says can be
-written before the GPU runs. **No result appears here.** Square brackets `[X]` mark numbers that come from the
-preregistered runs; `{cite:key}` is a key in `master-research/references.bib` (verified entries only). Abstract and
-results are written after prereg-v3 is scored, and both the main and the null framing (PLAN_V8 §2.6) stay in the
-repo until then, so the result cannot steer the framing.
+Draft v0, 2026-12-10; revised 2026-12-22 for the Reviewer's PR #59 points. Covers the introduction, related work,
+method and setup. prereg-v3 has now been scored (MI300X, seeds 1–7, `docs/prereg_v3_results.md`); every measured
+number here comes from that note, `docs/prereg_v3.md` or `docs/prereg_v2_results.md`, and losses are in nats. `{cite:key}` is a key in `master-research/references.bib`. `[Prop N, theory
+branch]` marks a statement that waits for a proposition not yet written; it is not asserted here. Kaggle CUDA results
+(`docs/research/kaggle_11m_results.md`) are not used in this draft and are never pooled with MI300X results.
 
 ---
 
 ## 1 Introduction
 
-Loss spikes are a routine hazard of large-scale language-model pretraining. The standard responses all act at or
-before the spike step: clip the gradient {cite:kumar2025zclip} {cite:wang2026adagc}, skip the batch, reset the
-optimizer's moments {cite:huang2025spam}, or roll back to a checkpoint and replay with different data
-{cite:zhong2024swift}. Each of these assumes that the damage is done when the bad update is applied.
+Loss spikes are a routine hazard of large-scale language-model pretraining. Clipping the gradient
+{cite:kumar2025zclip} {cite:wang2026adagc} and skipping the batch act at the spike step. Resetting the optimizer's
+moments {cite:huang2025spam} and rolling back to a checkpoint to replay with different data {cite:zhong2024swift}
+act after it, but they erase or rewind the whole state rather than remove the spike's own contribution. None of them
+asks which part of the lasting damage the optimizer's memory writes after the bad update.
 
 Adam does not forget a spike at the spike step. Its first moment m keeps pushing in the spike's direction for about
 1/(1−β1) steps (an *echo*), and its second moment v stays inflated for about 1/(1−β2) steps, which shrinks every
@@ -25,25 +26,31 @@ We ask **who writes a spike's lasting damage**: the spike step, the m-echo, or t
 counterfactual: the same run, on the same data in the same order, without the spike. We build a fork harness in
 which two copies of a training run are bitwise identical until an intervention, so any difference in held-out loss
 is caused by the intervention and not by floating-point nondeterminism. On this harness we undo the spike's
-remaining contribution to m, to v, or to both, at increasing lags after the spike, keeping the weights. The undo is
-exact: we log what the spiked gradient wrote into each moment beyond what the clean gradient would have written,
-and subtract the part that has not yet decayed. Comparing the four arms (none, undo-m, undo-v, undo-m+v) splits the
-lasting damage into the spike step's direct effect, the m channel, the v channel and their interaction.
+remaining contribution to m, to v, or to both, right after the spike (lag τ = 0), keeping the weights. The undo is
+an oracle: we log what the spiked gradient wrote into each moment beyond what the clean gradient of the same batch
+slot would have written, and subtract the part that has not yet decayed. It is exact in real arithmetic, given that
+clean gradient; §3.3 lists where the implementation departs from that. Comparing the four arms (none, undo-m,
+undo-v, undo-m+v) splits the lasting damage into the spike step's direct effect, the m channel, the v channel and
+their interaction.
 
 **Contributions.**
 1. **An instrument.** A bitwise-deterministic counterfactual fork harness for optimizer state, with a
-   data-aligned clean twin and a determinism gate checked through spike windows, in-process and across processes,
-   on NVIDIA and AMD MI300X hardware. A placebo floor of one-ulp perturbations measures the chaotic spread that any
-   effect must exceed.
+   data-aligned clean twin and a determinism gate checked through spike windows, in-process and across processes.
+   The gate has passed on NVIDIA (CUDA) and AMD MI300X GPUs, each checked on its own; every result in this paper
+   comes from one MI300X. A placebo floor of one-ulp perturbations measures numerical chaos, and a data-order spread
+   measures ordinary run-to-run variation (§3.2).
 2. **A decomposition.** A causal, time-resolved split of loss-spike damage into direct, m-echo and v-stall parts,
    with an exact interaction term, tested against predictions fixed in a tagged preregistration before the runs.
-3. **A repair family scored against that decomposition.** A reversible moment log (RML) that removes a spike's
-   surviving contribution from Adam's moments after the fact, and a selective operator that applies resets,
-   reference restores, band clamps or undos only on localized coordinates, all compared with clipping, skipping,
-   resetting and SPAM-style baselines on the same spikes.
+3. **Repairs scored against that decomposition.** A reversible moment log (RML) that removes a spike's surviving
+   contribution from Adam's moments after the fact, compared at the real spike with skipping, moment resets,
+   rollback, SPAM, ZClip and AdaGC on the same spikes. A selective operator that edits only localized coordinates
+   (§3.5) is planned and has not run.
 
-Main finding: [one sentence, filled from prereg-v3: either "[X]% of lasting damage is written after the spike step"
-or the null "the damage is written at the spike step, and retroactive repair has a window of [Y] steps"].
+Main finding (prereg-v3, seven seeds, all five primary predictions pass): at a realistic dose, a single injected
+spike leaves no lasting damage (+0.0004 nats, 95% interval inside ±0.01), and no repair clearly helps (the largest
+mean gain is 0.0014 nats). At planted doses 10 and 30 times larger, the damage the spike writes into v cancels more
+than half of the damage it writes into m (π(10) − 0.5 = +0.304), so undoing v alone is worse than doing nothing,
+while undoing both removes nearly all of it. [Prop 1, theory branch: zero-parameter prediction of π.]
 
 ## 2 Related work
 
@@ -58,23 +65,26 @@ what the optimizer's state does *after* it.
 SPAM {cite:huang2025spam} clips spiked gradient entries and periodically resets the moments; SWIFT
 {cite:zhong2024swift} recovers from failures by rolling back. A concurrent study {cite:anon2026adamwspikes} captures
 state at spike onset and shows that limiting a few coordinates beats global shrinking at equal norm, which is prior
-art for the selectivity premise of our repair. All of these act at or before the spike step; we measure what such
-rules leave behind.
+art for the selectivity premise of our repair. Clipping and skipping act at the spike step; resets and rollback act
+after it but on the whole state. We measure what such rules leave behind.
 
 **Adam's moments as carriers of history.** Patitucci and Mokhtari {cite:patitucci2026mvngrad} derive the response of
-m and v to a single gradient spike. Biswas et al. {cite:biswas2026protected} show in a toy setting that the second
-moment protects recent training and that clearing excess v on the affected rows acts like a full reset. Xu et al.
-{cite:xu2026stored} and Guo et al. {cite:guo2026delayed} transplant or delay optimizer state and find effects that
-the weights alone do not explain; "Newer Is Not Always Better" {cite:anon2026newer} studies the joint role of m and
-v histories up to 7B. Ibrahim et al. {cite:ibrahim2024continual} report that inherited moments decay quickly after a
+m and v to a single gradient spike. Biswas {cite:biswas2026protected} shows in a toy setting that the second
+moment protects recent training and that clearing excess v on the affected rows acts like a full reset. Xu
+{cite:xu2026stored} and Guo {cite:guo2026delayed} transplant or delay optimizer state and find effects that the
+weights alone do not explain. Gao et al. {cite:anon2026newer} study m and v histories when restoring OLMo-2 1B and
+7B checkpoints and find that a newer m paired with an older v can make recovery much worse; we find a related
+protective role for v, but for a spike-poisoned state inside one run rather than for mismatched checkpoint
+histories. Ibrahim et al. {cite:ibrahim2024continual} report that inherited moments decay quickly after a
 dataset switch, which is the null our decomposition must beat. Liu and Li {cite:liu2026finitehorizon} use paired
 forks to study how minibatch perturbations propagate through AdamW in output time; we measure when lasting damage is
-*written*, in mediator time, with exact undo instead of linearization.
+*written*, in mediator time, with an oracle undo instead of linearization.
 
 **Counterfactual replay.** Pythia {cite:biderman2023pythia} resumes from released checkpoints and optimizer states on
 the same data with an intervention, the precedent for a data-aligned clean twin. Deterministic training stacks
 {cite:aithal2026megatrondet} make bitwise replay possible. Our contribution is not determinism; it is the use of
-bitwise forks to edit stored moments on real and injected spikes and read the effect causally.
+bitwise forks to edit stored moments on injected spikes and read the effect causally. Natural spikes are not yet
+studied.
 
 *Every component above has precedent; what we claim is the study and its finding (PLAN_V8 §5).*
 
@@ -96,8 +106,11 @@ A run is forked from a snapshot that stores (w, m, v, k) in fp32, keyed by param
 once), plus the RNG state. Each fork replays from the snapshot with an optional intervention. Before any effect is
 read, two no-op forks of the same snapshot must agree bitwise at every step (Δ = 0); the gate runs through spike
 windows, within one process and across processes. Because training is chaotic, a fork that differs by one ulp can
-still diverge. We therefore run K placebo forks, each with a one-ulp perturbation, and report every effect in units
-of this chaos floor σ_chaos.
+still diverge. We therefore run K placebo forks, each with a one-ulp perturbation; their spread is the chaos floor.
+Every effect is reported in nats. The chaos floor is tiny (median SD 2.3×10⁻⁸ nats in prereg-v3; 3×10⁻⁸ to 10⁻⁴
+in prereg-v2), so clearing it says only that an effect is not numerical noise. The ruler for "large" is ordinary
+data-order variation: forks that read the same text in shuffled orders end with SD 0.0047 nats (prereg-v2, seed 0,
+step 1800 only). Where we give an effect in σ, σ is this data-order SD, and the nats are given beside it.
 
 ### 3.3 Reversible moment log (RML)
 During the window, a hook records for each parameter what the spiked gradient g_s wrote into each moment beyond the
@@ -110,9 +123,13 @@ without touching model or optimizer state. At the top of a step t1 ≥ s1, the u
 
   m ← m − Σ_s (1−β1) β1^(t1−1−s) δm_s,  v ← max(0, v − Σ_s (1−β2) β2^(t1−1−s) δv_s).
 
-Weights and the step counter are left alone. The result is exactly the moments Adam would hold had it seen g\*
-instead of g during the window, given the gradients actually seen afterwards. Undoing at lag τ = t1 − s1 keeps the
-damage the memory wrote within τ steps and removes the rest.
+Weights and the step counter are left alone. In real arithmetic, and given g\*, the result is the moments Adam
+would hold had it seen g\* instead of g during the window, given the gradients actually seen afterwards. The
+implementation departs from that in three ways: v is clamped at zero; the subtraction is done in fp64 and rounded
+back to fp32; and for a window longer than one step, g\* is taken at the spiked run's weights, not the clean twin's.
+Because it needs the clean gradient, the undo is an oracle for measurement, not a deployable repair. Undoing at lag
+τ = t1 − s1 keeps the damage the memory wrote within τ steps and removes the rest; the preregistered undo arms use
+τ = 0, and the remedy battery runs RML at τ = 3.
 
 ### 3.4 Decomposition
 With Y(arm) the end-of-run damage of each undo arm at τ = 0,
@@ -122,10 +139,12 @@ With Y(arm) the end-of-run damage of each undo arm at τ = 0,
 
 so Y(none) = D + E_m + E_v + I exactly. D is the direct effect of the spike step's own update; E_m and E_v are the
 damage carried by each memory channel; I is their interaction. The protection share π = −I/E_m measures how much of
-the m-echo's damage the inflated v cancels. Sweeping τ gives the cumulative damage written by the memory as a
-function of lag.
+the m-echo's damage the inflated v cancels. A sweep over τ would give the damage written by the memory as a
+function of lag; it is not part of the preregistration and any such sweep is exploratory.
 
-### 3.5 Localization and selective repair
+### 3.5 Localization and selective repair (planned, not yet run)
+This section describes planned work. The localizer is CPU-tested and has not run on a GPU; the operator is in an
+unmerged pull request, CPU-tested and never run on a GPU. No result in this paper uses either.
 A localizer scores groups of optimizer-state coordinates (a tensor, or a block of its rows) by how far v has drifted
 from its pre-spike running average v̄, optionally weighted by the share of poisoned curvature directions of the
 preconditioned Hessian, with thresholds taken from matched normal steps. It returns a fixed schema: each group's
@@ -143,13 +162,17 @@ globally, so selective and global repairs differ only in their mask.
 
 **Model and data.** A nanoGPT model with 3 layers, 6 heads, embedding width 192 and context 256 (about 11M
 parameters, most in the GPT-2 vocabulary embedding, tied with the output layer), trained on TinyStories at a pinned
-dataset revision, about 100M tokens. The last 0.5% of tokens is held out for evaluation and never trained on.
+dataset revision, about 100M tokens. The training text is read in order, not shuffled. The last 0.5% of tokens is
+held out for evaluation and never trained on.
 
 **Optimization.** AdamW, learning rate 3×10⁻⁴ (constant), β = (0.9, 0.95), ε = 10⁻⁸, weight decay 0.1, global
-gradient clipping at 1.0, batch 64, 2,000 optimizer steps.
+gradient clipping at 1.0, batch 64, 2,000 optimizer steps. Because of the clip, the real spike (c = 1) reaches
+Adam already clipped to norm 1.0.
 
 **Spikes.** The main spike source is `corrupt_batch`: the batch at the injection step is replaced by corrupted
-tokens for one step. At dose c = 1 the arm is that real spike; at c ∈ {10, 30} the spike's gradient G is planted with its direction fixed and its amplitude scaled by c. Spikes are injected at steps 1,000 and 1,800.
+tokens for one step. At dose c = 1 the arm is that real spike; at c ∈ {10, 30} the spike's extra gradient (after
+the clip) is planted with its direction fixed and its amplitude scaled by c. Spikes are injected at steps 1,000 and
+1,800.
 Planted v inflations with exact ground truth are used to check the localizer.
 
 **Arms.** At each dose, none / undo-m / undo-v / undo-m+v at τ = 0 and a global cooldown arm. A remedy battery at
@@ -157,24 +180,36 @@ c = 1 compares RML at lag 3 with skipping the spike batch (plus a tighter clip),
 and detector-timed), a one-time reset of m and v, a one-time reset of v alone, SPAM and its two halves (clip only,
 reset only), ZClip, AdaGC and rollback. Baseline settings are reported as run.
 
-**β regime.** β2 ∈ {0.95, 0.99, 0.999} at β1 = 0.9, and β1 ∈ {0.8, 0.95} at β2 = 0.95, on seeds 1–3, each read
-one v-memory (1/(1−β2) steps) after the spike.
+**β regime.** On seeds 1–3: β2 ∈ {0.95, 0.99, 0.999} at β1 = 0.9, each read at the end of a run that ends one
+v-memory (1/(1−β2) steps) after the spike; one more β2 = 0.99 arm injected at step 1,000, which ends ten memories
+after it; and β1 ∈ {0.8, 0.95} at β2 = 0.95, injected at step 1,800 and read at the end of the run, also ten
+memories later.
 
-**Statistics.** The confirmatory runs use seeds 1–7; seed 0, used during development, is excluded from every test.
-Each hypothesis has a direction and threshold fixed in the tagged preregistration (`prereg-v3`) before the runs.
-Per-seed statistics are tested with a one-sided exact sign-flip test at α = 0.025 (with seven seeds the smallest
-attainable p is 1/128). Hypotheses are tested in a fixed order within two families, stopping at the first failure.
-K = 8 placebo forks per injection step and seed give the chaos floor.
+**Statistics.** The confirmatory runs use seeds 1–7. Seed 0 was run first, under an earlier preregistration
+(`prereg-v2`), and gave the outcome "no lasting damage at realistic dose"; the new hypotheses were written after
+looking at it, so seed 0 is excluded from every test. Each hypothesis has a direction and threshold fixed in the
+tagged preregistration (`prereg-v3`) before the runs. Per-seed statistics are tested with a one-sided exact
+sign-flip test at α = 0.025. With seven seeds the smallest attainable p is 1/128; with five it would be 1/32, which
+cannot pass, which is why the preregistration fixed seven. Hypotheses are tested in a fixed order within two
+families, stopping at the first failure. A seed is excluded only if its Δ = 0 gate fails or its clean run ends more
+than 0.3 nats above seed 0's (2.833); no seed was excluded. K = 8 placebo forks per injection step and seed give the
+chaos floor.
 
-**Hardware and determinism.** All runs are on one AMD MI300X with deterministic kernels; the bitwise gate is
-re-checked on every changed training loop before its runs count. The total compute budget is 20 GPU-hours.
+**Hardware and determinism.** All runs reported here are on one AMD MI300X with deterministic kernels; the bitwise
+gate is re-checked on every changed training loop before its runs count. The total compute budget is 20 GPU-hours.
 
 ---
 
 ### Open items for the authors
-- Fill the main-finding sentence and the abstract after scoring; keep the null version alongside until then.
-- Check that every `{cite:key}` resolves in `references.bib`; `aithal2026megatrondet` and the two anonymous
-  OpenReview submissions need their final venue or arXiv entries before camera-ready.
-- §3.5 describes code that is CPU-tested but has not run on a GPU; drop or move it to the appendix if the localizer
-  does not run before the deadline.
+- Write the abstract from the main-finding paragraph.
+- `references.bib` fixes for the bib's owner: `anon2026newer` is Gao, Cai, Liu, Zhu and Che (2026). Cite it with
+  no arXiv ID for now: the page at 2612.11735 shows this paper but dates v1 to 15 Sep 2026, which does not fit a
+  2612 (December) ID, so the ID is unconfirmed;
+  `liu2026finitehorizon` lists "Liu, Kang and others" but the authors are Kang Liu and Suyan Li.
+  `aithal2026megatrondet` and `anon2026adamwspikes` still need their final venue or arXiv entries.
+- §3.5: the localizer is CPU-tested, never run on a GPU; the operator is in PR #58, CPU-tested and unmerged. Move to
+  the appendix if neither runs before the freeze; the coordinate-level localizer result (AUROC 0.43–0.70) goes to
+  the appendix as a negative result.
+- Exploratory repairs (paired shrink, MI300X seeds 1–3) belong in the results section, labelled exploratory; its
+  uniqueness claim waits for [Prop 4, theory branch].
 - The setup's arm list must be checked against what actually ran (prereg-v3 deviations go in the results note).
