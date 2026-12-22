@@ -6,10 +6,59 @@ what has and has not been run.
 | Item | State |
 |---|---|
 | Kernel scoring on the prereg-v3 dose arms (`research/theory/fit_kernel.py`) | run 22 Dec on a Kaggle CPU kernel from commit b0bcb4f; fails the frozen rule, but the test averaged the dose, so it is **inconclusive** (below) |
-| CPU tests (`research/tests/test_fit_kernel.py`) | **not run** (they run in CI once the branch has a PR) |
+| CPU tests (`research/tests/test_fit_kernel.py`) | pass in CI (PR #72) |
 | R-F2's frozen check against torch AdamW (`research/tests/test_coupling.py`) | on main since PR #37; passes in CI |
 | Module-level 2³ factorial (Prop 5) | spec'd in [`docs/research/spec_module_2x3.md`](research/spec_module_2x3.md) (τ = 0, Kaggle T4); **not run** |
+| Blind step from the logged pre-spike level (Prop 2) | checked 22 Dec on the committed head-to-head files; **does not predict** the 13 vs 9 split (below) |
+| Direct ceiling test and blind-step baseline (Props 3, 2) | spec'd as ride-alongs of the 2³ batch; **not run** |
 | Proof and prior-art review (Research Agent, 22 Dec) | done; the proofs hold, wording fixes applied |
+
+## Paper framing (Jasraj, 22 Dec)
+
+| Prop | What the paper may say | Evidence |
+|---|---|---|
+| 1. Spike kernel (R-F2) | Inconclusive: untested under the right aggregation | The frozen test scored the law at the mean dose, which the heavy tail dominates; per-coordinate doses were not logged. Re-spec: binned dose (below) |
+| 2. Blind step | Invariance only: the crossing does not move with spike size (one seed) | Proxy, MI300X, seed 1337: crossing at 13 (spike at 1000) and 9 (spike at 1800), the same at c = 10 and c = 100. No formula predicts the exact step (below) |
+| 3. Ceiling | Indirect | No direct test yet. X4's none arm (seed 1, z up to 30) matched Ψ(z) within 2.2% (below). The direct test is a ride-along of the 2³ batch |
+| 4. Paired shrink | The proof holds | The operation m' = m√(v'/v) pre-exists (C-DQN's `PopArt_rescale`); the novelty is its use as a spike repair |
+| 5. Module 2³ | Pending the run | Kaggle T4, 7 seeds, τ = 0 |
+
+**The intro must not claim that the blind step lands at 8 to 13, or that the ceiling is confirmed.**
+
+## Prop 2: does the pre-spike level set the blind step?
+The blind step is where the spiked run's Σm²/Σv first falls below the clean twin's (`autopsy/head_to_head.py`, line
+149). Prop 2 puts the healthy level at κ = (1−β1)/(1+β1) = 0.0526 and predicts 8.4. With the measured healthy level
+ρ0² in place of κ, `k* = ln(ρ0²/R0) / ln(β1²/β2)`, with R0 = (1−β1)²/(1−β2) = 0.2 (Jasraj's ρ0 form, squared). Both
+head-to-head files log Σm²/Σv at every step for every arm (`results/mi300x_2026-12-19/extra/h2h_inj1000/h2h_s1337.json`,
+`h2h_inj1800/h2h.json`; proxy config, seed 1337, MI300X; gate 0.0 in both).
+
+| Spike at | ρ0² (B\* at age 0) | k* from ρ0 | k* from κ | Observed, c = 10 and c = 100 |
+|---|---|---|---|---|
+| 1000 | 0.0398 | 10.1 | 8.4 | 13 |
+| 1800 | 0.0390 | 10.3 | 8.4 | 9 |
+
+**No.** The two pre-spike levels are almost equal, so they predict almost the same step and cannot give a split of 4.
+ρ0 does move the mean prediction from 8.4 to 10.2, nearer the observed mean of 11. **Only the invariance stands.**
+
+Where the split comes from: the clean twin's level drifts after the spike. At 1000 it falls from 0.040 at age 0 to 0.028
+and 0.027 at ages 12 and 13; at 1800 it rises to 0.054 at age 9. Its mean over ages 0 to 19 (0.032 and 0.041) gives 11.5 and 9.9,
+the right order but a gap of 1.6, not 4. The clean level also jumps between single steps (0.041 to 0.054 between ages 8
+and 9 at 1800), so a crossing carries about ±1 step of noise. A predictor that uses the clean curve after the spike is
+not a prediction, since that curve defines the crossing.
+
+What does hold exactly: at c = 100 the spiked run's Σm²/Σv equals R0 (β1²/β2)^age = 0.2 × 0.8526^age to within 0.001
+for ages 0 to 19 at both steps (0.1996 at age 0, 0.0900 at 5, 0.0407 at 10, 0.0184 at 15). That is Adam's EMA
+arithmetic on a gradient that dominates both sums, not a new result.
+
+`MASTER_DISCOVERY_PLAN.md` also says "step 11 at c = 10 and step 9 at c = 100". That does not match these two files
+(13 and 9, each the same at both c); its source is not recorded.
+
+## Prop 3: how close the X4 echo came to the ceiling
+X4's none arm (`results/mi300x_2026-12-19/rml/x4_inj*/`, seed 1, constant step size 3×10⁻⁴ over 60 steps) measured the
+echo at z = 2, 6, 10 and 30 within 2.2% of Ψ(z) at both steps. The ceiling with these step sizes is
+D_eff = Σ_k lr_k (1−β1) r^k / √(1−β2) = 3×10⁻⁴ × 5.79 = 1.74×10⁻³ over 60 steps. At z = 30 (x = 45) the echo is
+1.685×10⁻³ and 1.682×10⁻³, 0.97 of D_eff, below it. That is one dose below saturation, read with X4's ±20% rule; it
+does not test that no dose exceeds D. Hence "indirect".
 
 ## The kernel scoring
 "Fit" is a misnomer: nothing is fitted. The script applies the rule frozen on 2026-11-21 in
