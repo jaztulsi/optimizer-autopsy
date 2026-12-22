@@ -21,8 +21,8 @@ fork, each of the 8 hybrid outcomes is identified by one run, and the Shapley sh
 | Held at B0 in every arm | the weights w; the moments of `wte` (tied with `lm_head`, counted once), `wpe` and `attn.c_proj`; data slots, RNG, LR. |
 | Lag | **τ = 0**: the swap fires at the top of step s + 1, the slot of `U_mv@0` (`undo.undo_step(s, 0)`). |
 | Arm a = (a_QKV, a_MLP, a_LN) | a_g = 1: group g keeps B0's (m, v). a_g = 0: group g gets the clean moments, made by the RML undo of m and v (`undo.undo(..., channels="mv")`) restricted to that group's parameter names. At τ = 0 that undo gives B\*'s moments up to rounding. |
-| Arms per seed | the 8 hybrids; Y(111) is `Px30` (no repair). Also `B*`, the full `Px30|U_mv@0` (all groups, as Runner A), and 4 ulp placebos `Pl_w#0..3` for the chaos floor. |
-| Outcome Y(a) | held-out (validation) loss at step s + 300 = 1300, minus `B*` at the same step. Secondary, not scored: steps s + 20 and s + 100. |
+| Arms per seed | the 8 hybrids; Y(111) is `Px30` (no repair). Also `B*`, the full `Px30|U_mv@0` (all groups, as Runner A), and 4 ulp placebos `Pl_w#0..3` for the chaos floor. mve also runs `B0` (it records the planted gradient the undo needs) and `Pl_0` (the replay check: it must equal `B*`), so each seed runs 16 forks. |
+| Outcome Y(a) | held-out (validation) loss at horizon s + 300 = 1300, minus `B*` at the same horizon. As everywhere in mve, horizon h is probed after step s + h − 1 (here after step 1299, the 300th update counting the spike), the convention behind prereg's "step 1999". Secondary, not scored: horizons s + 20 and s + 100. |
 
 **Not run unless the T4 budget allows:** τ = 3 as a robustness arm (8 more hybrids per seed). τ = k\* (8.4 at
 (0.9, 0.95)) is never the primary lag: by then the moments are healthy again (Prop 2), so a swap moves nothing.
@@ -59,6 +59,6 @@ the w/m/v-per-module variant (24 arms) becomes worth asking for. Only if one mai
 
 ## Cost [estimate]
 Runner A's A2 job (trunk to 1000, then 13 arms run 1000 steps each) took 7,540 to 9,250 s per seed on one T4
-(`results/kaggle_11m_2026-12-21/kaggle_11m_results/done/`). This batch has 14 arms run 300 steps each, so about 0.5 to
+(`results/kaggle_11m_2026-12-21/kaggle_11m_results/done/`). This batch has 16 forks run 300 steps each, so about 0.5 to
 1 h per seed [estimate], about 2 to 4 h wall clock for 7 seeds on 2 T4s [estimate]. Kaggle's free GPU quota is not MI300X
 budget.
