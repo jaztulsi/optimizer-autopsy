@@ -21,8 +21,10 @@ from research.analysis.eval import horizon_probe  # noqa: E402
 from research.autopsy import from_prereg, undo  # noqa: E402
 from research.autopsy.probes import chain_opt, plant, planted_clean_fn  # noqa: E402
 from research.harness.fork import compose, run_fork  # noqa: E402
+from research.localizer import isochron  # noqa: E402
 
 DOSES, C_PROJ, MARGIN, SHORT = (10, 30), 1.165, 0.005, 5
+FRESH_SLOT, FRESH_K, POLE_GAP = 10**6, 20, 2.0  # log-free targets: docs/research/spec_logfree_paired_shrink.md
 
 
 def shrink(m, v_before, v_after):
@@ -38,8 +40,59 @@ def project(m, v_after):
     return torch.maximum(torch.minimum(m, bound), -bound)
 
 
-def repair(log, at, kind, stats):
-    """`pre_step`: at step `at`, undo v exactly as arm 2 does, then edit m ("v": not at all)."""
+def fresh_g2(model, cfg, data_dir, k=FRESH_K) -> dict:
+    """{name: mean squared gradient} of k fixed train slots from FRESH_SLOT on (head_to_head.py's dating slots), far
+    past any run's last step. The fork's own batches, data cursor and grads stay as they were (B*'s rule)."""
+    g2 = {}
+    for j in range(k):
+        for n, g in undo.clean_final_grads(model, cfg, data_dir, FRESH_SLOT + j).items():
+            g2[n] = g2.get(n, 0) + g.double() ** 2 / k
+    return g2
+
+
+def date(ms, vs, g2s, b1, b2) -> float:
+    """`isochron.date` of the whole model, summed tensor by tensor (no concatenated copy). NaN: nothing to date."""
+    s = sum(float(g.sum()) for g in g2s)
+    em = sum(float(m.double().pow(2).sum()) for m in ms) / (isochron.kappa(b1) * s) - 1
+    ev = sum(float(v.double().sum()) for v in vs) / s - 1
+    return isochron.date_from_excess(em, ev, b1, b2)
+
+
+def target_v(target, m, v, g2, age, b1, b2):
+    """One tensor's log-free v level. "shock_null": `isochron.shock_null` at `age`. "fresh": g2, except that v stays
+    where g2 = 0 (no fresh batch reached the coordinate, e.g. a rare token's embedding row: no evidence)."""
+    if target == "fresh":
+        return torch.where(g2 > 0, g2, v.double()).to(v.dtype)
+    return isochron.shock_null(m.double(), v.double(), age, b1, b2).to(v.dtype)
+
+
+def _set_target(ctx, named, target, data_dir, age, stats) -> bool:
+    """Write the log-free target into v in place. Without `age`, Isochron dates the state first: a NaN date, or a
+    shock-null date within POLE_GAP of the blind age, writes nothing and returns False."""
+    opt = ctx["opt"]
+    b1, b2 = opt.param_groups[0]["betas"]
+    g2 = fresh_g2(ctx["model"], ctx["cfg"], data_dir)
+    st = [opt.state[p] for _, p in named]
+    if age is None:
+        age = stats["date"] = date([s["exp_avg"] for s in st], [s["exp_avg_sq"] for s in st], g2.values(), b1, b2)
+        near_pole = target == "shock_null" and abs(age - isochron.blind_age(b1, b2)) < POLE_GAP
+        if math.isnan(age) or near_pole:
+            stats["refused"] = True
+            return False
+    zero = unseen = total = 0
+    with torch.no_grad():
+        for (n, _), s in zip(named, st):
+            new = target_v(target, s["exp_avg"], s["exp_avg_sq"], g2[n], age, b1, b2)
+            zero, unseen, total = zero + int((new == 0).sum()), unseen + int((g2[n] == 0).sum()), total + new.numel()
+            s["exp_avg_sq"].copy_(new)
+    stats.update(refused=False, v_target_0=zero / total, g2_0=unseen / total)
+    return True
+
+
+def repair(log, at, kind, stats, target="log", data_dir=None, age=None):
+    """`pre_step`: at step `at`, set v to the target, then edit m ("v": not at all). target "log" undoes v exactly as
+    arm 2 does. "shock_null" and "fresh" need no log (spec_logfree_paired_shrink.md, Option B) but need `data_dir`;
+    `age` skips the dating (the true-age arm, which separates dating error from target error)."""
 
     def pre_step(step, ctx):
         if step != at:
@@ -47,7 +100,10 @@ def repair(log, at, kind, stats):
         model, opt = ctx["model"], ctx["opt"]
         named = [(n, p) for n, p in model.named_parameters() if p in opt.state]
         before = {n: opt.state[p]["exp_avg_sq"].clone() for n, p in named}
-        undo.undo(model, opt, log, at, "v")
+        if target == "log":
+            undo.undo(model, opt, log, at, "v")
+        elif not _set_target(ctx, named, target, data_dir, age, stats):
+            return
         if kind == "v":
             return
         counts, total = dict.fromkeys(("v_fell", "v_rose", "v_after_0", "v_before_0"), 0), 0
