@@ -89,10 +89,11 @@ def restore():
     """Pick up a previous session's results from /kaggle/input (its folder, or its zip)."""
     if os.path.exists(f"{RES}/done"):
         return
-    for d in glob.glob("/kaggle/input/**/kaggle_11m_results/done", recursive=True):
+    name = os.path.basename(RES)
+    for d in glob.glob(f"/kaggle/input/**/{name}/done", recursive=True):
         shutil.copytree(os.path.dirname(d), RES, dirs_exist_ok=True)
         return
-    for z in glob.glob("/kaggle/input/**/kaggle_11m_results.zip", recursive=True):
+    for z in glob.glob(f"/kaggle/input/**/{name}.zip", recursive=True):
         zipfile.ZipFile(z).extractall(WORK)
         return
 
@@ -135,6 +136,13 @@ def gate(n):
         raise SystemExit("CUDA noop gate FAILED (max|dloss| > 0): nothing else runs. With 2 GPUs, try OA_GPUS=1.")
 
 
+def command(cfg, keep, args, out):
+    """One job's argv: A1 / A2 are the repair battery cut down to `keep` (research/autopsy/keep.py)."""
+    cmd = [sys.executable, "-m", "research.autopsy.keep", "--keep", keep, "--", "--config", f"{RES}/cfg/{cfg}.yaml"]
+    cmd += ["--kind", "corrupt_batch", "--battery", "repair", "--lag", "3", "--horizons", "1,20,100,200"]
+    return cmd + ["--data-dir", DATA, "--out", out, *args]
+
+
 def worker(gpu, q):
     while True:
         try:
@@ -146,9 +154,7 @@ def worker(gpu, q):
             continue
         d = f"{RES}/{name}"
         shutil.rmtree(d, ignore_errors=True)  # ponytail: a half-done job restarts; mve's resume needs its snapshot
-        cmd = [sys.executable, "-m", "research.autopsy.keep", "--keep", keep, "--", "--config", f"{RES}/cfg/{cfg}.yaml"]
-        cmd += ["--kind", "corrupt_batch", "--battery", "repair", "--lag", "3", "--horizons", "1,20,100,200"]
-        cmd += ["--data-dir", DATA, "--out", d, *args]
+        cmd = command(cfg, keep, args, d)
         t = time.time()
         with open(f"{RES}/logs/{name}.log", "w") as log:
             rc = subprocess.run(

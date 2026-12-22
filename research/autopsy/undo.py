@@ -104,9 +104,10 @@ def as_record_hook(log: dict, steps, data_dir=None, clean_fn=None):
     return hook
 
 
-def undo(model, opt, log: dict, at_step: int, channels: str = "mv") -> int:
+def undo(model, opt, log: dict, at_step: int, channels: str = "mv", names=None) -> int:
     """Subtract the logged window's surviving contribution from m and/or v, in place, at the top of
-    `at_step`. Returns how many tensors were edited. Raises if the log is empty or ahead of `at_step`."""
+    `at_step`. `names` (anything that supports `in`) limits the edit to those parameters; None means all.
+    Returns how many tensors were edited. Raises if the log is empty or ahead of `at_step`."""
     import torch
 
     if not log:
@@ -120,7 +121,7 @@ def undo(model, opt, log: dict, at_step: int, channels: str = "mv") -> int:
     with torch.no_grad():
         for name, p in named.items():
             st = opt.state.get(p, {})
-            if "exp_avg" not in st:
+            if "exp_avg" not in st or (names is not None and name not in names):
                 continue
             dm = dv = None
             for s, entry in log.items():
@@ -218,12 +219,12 @@ def as_cooldown_pre_step(log: dict, at_step: int, channels: str, out: dict):
     return pre_step
 
 
-def as_undo_pre_step(log: dict, at_step: int, channels: str = "mv"):
+def as_undo_pre_step(log: dict, at_step: int, channels: str = "mv", names=None):
     """`pre_step` firing `undo` once at the top of `at_step`."""
 
     def pre_step(step, ctx):
         if step == at_step:
-            undo(ctx["model"], ctx["opt"], log, at_step, channels)
+            undo(ctx["model"], ctx["opt"], log, at_step, channels, names)
 
     return pre_step
 

@@ -21,6 +21,8 @@ Phase B (planted on the clean stream, G = the measured corrupt-batch gradient de
   P+ / P-       M2 parity (P+ should reproduce B0 up to fp rounding -- a free sanity check)
   I_same@dt, I_opp@dt, S2+@dt, S2-@dt   C-3 interference: I = D(both) - D(first) - D(second)
   R@dt, Ponly@dt   M3 refractory: chi = (D(R) - D(P+)) / D(Ponly)
+--battery module2x3 (docs/research/spec_module_2x3.md): B*, B0, placebos, then the planted Px30, its full undo and
+the seven module-group hybrids at --dose-taus, on forks that stop max(--horizons) steps after the spike.
 
 Fault kinds (sdc_grad, v_bitflip, m_bitflip): B* (the honest floor) and B0 also store faults.parity_residual
 raw values under "parity" (H11). v_bitflip / m_bitflip run no U_* arms and no phase B (G - G* = 0). sdc_grad at
@@ -41,6 +43,7 @@ import subprocess
 import sys
 import time
 
+from research.autopsy import module2x3
 from research.autopsy.faults import TARGET
 
 FAULTS = ("sdc_grad", "v_bitflip", "m_bitflip")
@@ -52,6 +55,7 @@ NO_GRAD_DELTA = {"lr_bump", "v_bitflip", "m_bitflip"}
 # With G - G* = 0 every U_* arm subtracts exact zeros, i.e. is bitwise B0. Dropped for the m/v flips; lr_bump keeps
 # them so its branch set (the pilot / prereg comparison) doesn't change.
 NO_UNDO = NO_GRAD_DELTA - {"lr_bump"}
+MODULE_COEFS = [30.0]  # module2x3's planted dose (docs/research/spec_module_2x3.md)
 
 
 def _stamp(cfg: dict) -> dict:
@@ -343,7 +347,8 @@ def run_instance(args) -> str:
     b1, b2 = cfg["optim"]["betas"]
     tag = f"{kind}_w{args.width}_inj{args.inject_step}_seed{cfg['seed']}_b{b1}-{b2}_{args.battery}"
     os.makedirs(args.out, exist_ok=True)
-    out_path, snap_path = os.path.join(args.out, f"{tag}.json"), os.path.join(args.out, f"{tag}.snap.safetensors")
+    out_path = os.path.join(args.out, f"{tag}.json")
+    snap_path = args.snap or os.path.join(args.out, f"{tag}.snap.safetensors")
     rollback_path = os.path.join(args.out, f"{tag}.rollback.safetensors")  # snapshot.save drops Brollback_k's snapshot
     repair = args.battery == "repair"
 
@@ -351,6 +356,9 @@ def run_instance(args) -> str:
     if os.path.exists(snap_path):  # resume: seed once ourselves, reuse the primed pre-spike snapshot
         seed_everything(cfg.get("seed", 1337), deterministic=True)
         snap = load(snap_path)
+        same = f"_inj{args.inject_step}_seed{cfg['seed']}_b{b1}-{b2}_"  # what the trunk depends on, besides the config
+        if args.snap and same not in snap["meta"]["instance"]:
+            raise SystemExit(f"{snap_path} was primed for {snap['meta']['instance']}, not for {same}")
         if repair:
             if not os.path.exists(rollback_path):
                 raise SystemExit(f"{rollback_path} is missing: Brollback_k can't run; use a new --out to prime again")
@@ -371,6 +379,8 @@ def run_instance(args) -> str:
     else:
         res = {"stamp": stamp, "branches": {}}
     steps = cfg["train"]["max_steps"] - args.inject_step
+    if args.battery == "module2x3":  # outcome at s + max horizon; max_steps stays, so the LR schedule does too
+        steps = min(max(args.horizons), steps)
     last = args.inject_step + steps - 1
     horizons = sorted({min(args.inject_step + h - 1, last) for h in args.horizons} | {last})
     val = heldout_steps(data_dir, cfg["train"]["batch_size"], cfg["model"]["block_size"])
@@ -394,6 +404,9 @@ def run_instance(args) -> str:
         shift = wasted + (snap["step"] - br.snapshot["step"] if br.snapshot is not None else 0)
         on_step = horizon_probe(data_dir, val, cfg["train"]["batch_size"], [h - shift for h in horizons], vals)
         pr: dict = {}  # {step: {"m", "v"}} parity residuals: fault kinds' B* and B0 only
+        ratio: list = []  # module2x3 ride-along (b): sum m^2 / sum v at ages 0-59
+        if args.battery == "module2x3" and name in ("B*", "B0"):
+            on_step = compose(on_step, module2x3.ratio_hook(args.inject_step, ratio))
         if args.kind in FAULTS and name in ("B*", "B0"):
             par = parity_residual(pr)
             on_step = compose(on_step, par)
@@ -409,6 +422,8 @@ def run_instance(args) -> str:
             "horizon_shift": shift,
             "metrics": extra.get(name, {}),
         }
+        if ratio:
+            res["branches"][name]["ratio"] = ratio
         if pr:
             res["branches"][name]["parity"] = _parity_summary(pr, args.inject_step)
         dump()
@@ -426,7 +441,9 @@ def run_instance(args) -> str:
     if args.battery == "echo":  # X4 (docs/novelty/method.md §6.2): short forks, no B*
         from research.autopsy import echo
 
-        x4 = echo.branches(cfg, args.inject_step, args.echo_z, args.echo_steps, extra, args.echo_param)
+        x4 = echo.branches(
+            cfg, args.inject_step, args.echo_z, args.echo_steps, extra, args.echo_param, arms=args.echo_arms
+        )
         for name, br in x4.items():
             run(name, br, args.echo_steps)
         res["echo"] = echo.summarize(res["branches"], cfg["optim"]["betas"])
@@ -438,6 +455,19 @@ def run_instance(args) -> str:
         br |= placebo_branches(cfg, args.inject_step, args.placebo, args.placebo_channels, data_dir, args.data_forks)
         for name, b in br.items():
             run(name, b)
+        return out_path
+
+    if args.battery == "module2x3":
+        coefs = args.plant_coefs or MODULE_COEFS
+        a, log0 = phase_a(cfg, recipe, data_dir, (), (), args.placebo, args.placebo_channels)
+        missing = any(n not in res["branches"] for n in module2x3.arm_names(coefs, args.dose_taus))
+        if missing:
+            res["branches"].pop("B0", None)  # as below: the planted arms need B0's record log
+        for name, br in a.items():
+            run(name, br)
+        if missing:
+            for name, br in module2x3.branches(cfg, recipe, log0, coefs, args.dose_taus, extra).items():
+                run(name, br)
         return out_path
 
     a, log0 = phase_a(cfg, recipe, data_dir, *_undo_taus(args), args.placebo, args.placebo_channels, args.data_forks)
@@ -482,10 +512,13 @@ def expected_branches(args) -> list[str]:
         return ["B*"] + _placebo_names(args)
     if args.battery == "appeal":
         return ["B*", "B0"]
+    if args.battery == "module2x3":
+        arms = module2x3.arm_names(args.plant_coefs or MODULE_COEFS, args.dose_taus)
+        return ["B*", "B0"] + _placebo_names(args) + arms
     if args.battery == "echo":
         from research.autopsy.echo import ARMS, name
 
-        return [name(a, z, s) for a in ARMS for z in args.echo_z for s in (1, -1)]
+        return [name(a, z, s) for a in args.echo_arms or ARMS for z in args.echo_z for s in (1, -1)]
     taus, c2_taus = _undo_taus(args)
     names = ["B*", "B0"] + [f"U_mv@{t}" for t in taus]
     names += [f"U_{c}@{t}" for t in c2_taus for c in ("m", "v")]
@@ -524,13 +557,23 @@ def parser() -> argparse.ArgumentParser:
         help="dose arms: plant c*G on the clean stream, e.g. 1,3,10,30",
     )
     ap.add_argument("--dose-taus", type=_ints, default=_ints("0"), help="undo lags for the dose arms")
-    ap.add_argument("--battery", choices=["core", "repair", "chaos", "appeal", "echo"], default="core")
+    ap.add_argument("--battery", choices=["core", "repair", "chaos", "appeal", "echo", "module2x3"], default="core")
     ap.add_argument("--appeal-k", type=int, default=10, help="appeal battery: evidence steps K before a verdict")
     ap.add_argument(
         "--echo-z",
         type=lambda s: [float(z) for z in s.split(",") if z],
         default=[2.0, 6.0, 10.0, 30.0],
         help="echo battery: planted spike sizes z (in units of sqrt(v))",
+    )
+    ap.add_argument(
+        "--echo-arms",
+        type=lambda s: [a for a in s.split(",") if a],
+        default=None,
+        help="echo battery: run only these arms, e.g. none (default: all of echo.ARMS)",
+    )
+    ap.add_argument(
+        "--snap",
+        help="primed snapshot shared by runs of one seed, step and config: loaded if there, else written",
     )
     ap.add_argument("--echo-steps", type=int, default=60, help="echo battery: fork length after the planted spike")
     ap.add_argument("--echo-param", default="transformer.h.0.attn.c_attn.weight", help="echo battery: planted tensor")
@@ -555,6 +598,8 @@ def main(argv=None):
         ap.error("--battery echo plants its own spike: omit --kind")
     if args.battery == "appeal" and args.kind not in ROW_KINDS:
         ap.error(f"--battery appeal needs a row recipe: --kind {' or '.join(ROW_KINDS)}")
+    if args.battery == "module2x3" and args.kind in NO_GRAD_DELTA:
+        ap.error(f"--battery module2x3 plants the spike's gradient delta, which --kind {args.kind} does not have")
 
     if not args.skip_preflight:
         # entrypoint: pinned env + determinism before any CUDA work. In a child process, because check_env ends by
