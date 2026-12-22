@@ -202,6 +202,7 @@ gate is re-checked on every changed training loop before its runs count. The tot
 
 ### Open items for the authors
 - Write the abstract from the main-finding paragraph.
+- Gao et al. {cite:anon2026newer}: the arXiv ID could not be confirmed, so the citation omits it.
 - `references.bib` fixes for the bib's owner: `anon2026newer` is Gao, Cai, Liu, Zhu and Che (2026). Cite it with
   no arXiv ID for now: the page at 2612.11735 shows this paper but dates v1 to 15 Sep 2026, which does not fit a
   2612 (December) ID, so the ID is unconfirmed;
