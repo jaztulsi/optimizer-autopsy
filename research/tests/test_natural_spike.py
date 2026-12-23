@@ -102,3 +102,22 @@ def test_audit_dates_the_planted_spike_and_runs_every_arm():
     assert len({arms[a]["losses"][0] for a in ns.ARMS}) == 1  # w stays spiked in every arm: same first loss
     for a in ("none", "paired_shrink", "clean_both"):
         assert math.isfinite(arms[a]["extra_loss"]) and math.isfinite(arms[a]["extra_eval"]), a
+
+
+def test_load_open1b_reads_a_dcp_checkpoint_by_position(tmp_path):
+    import torch.distributed.checkpoint as dcp
+
+    model = _gpt()
+    opt = ns.make_opt(model, HP)
+    ns.run(model, opt, _batch, 0, 3, HP, _loss, lambda s: HP["lr"])
+    names = [n for n, _ in ns._params(model)]
+    weights = {n: p.detach() for n, p in ns._params(model)}
+    dcp.save({"model": weights, "optim": opt.state_dict()}, checkpoint_id=str(tmp_path))
+    snap = ns.load_open1b(str(tmp_path), names)
+    assert snap["adam_step"] == 3
+    for n, p in ns._params(model):
+        assert torch.equal(snap["w"][n], p.detach())
+        assert torch.equal(snap["m"][n], opt.state[p]["exp_avg"])
+        assert torch.equal(snap["v"][n], opt.state[p]["exp_avg_sq"])
+    with pytest.raises(ValueError):
+        ns.load_open1b(str(tmp_path), names[:-1])
