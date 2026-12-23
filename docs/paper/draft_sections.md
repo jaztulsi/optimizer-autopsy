@@ -72,7 +72,7 @@ after it but on the whole state. We measure what such rules leave behind.
 m and v to a single gradient spike. Biswas {cite:biswas2026protected} shows in a toy setting that the second
 moment protects recent training and that clearing excess v on the affected rows acts like a full reset. Xu
 {cite:xu2026stored} and Guo {cite:guo2026delayed} transplant or delay optimizer state and find effects that the
-weights alone do not explain. Gao et al. {cite:anon2026newer} study m and v histories when restoring OLMo-2 1B and
+weights alone do not explain. Gao et al. {cite:gao2026newer} study m and v histories when restoring OLMo-2 1B and
 7B checkpoints and find that a newer m paired with an older v can make recovery much worse; we find a related
 protective role for v, but for a spike-poisoned state inside one run rather than for mismatched checkpoint
 histories. Ibrahim et al. {cite:ibrahim2024continual} report that inherited moments decay quickly after a
@@ -200,13 +200,30 @@ gate is re-checked on every changed training loop before its runs count. The tot
 
 ---
 
+## Theory (placeholder for Jasraj; the outline calls it Section 3)
+No prose here: Jasraj writes it. Each line names the allowed claim and its source.
+- [Prop 1, spike kernel: per-coordinate lemma only, no aggregate loss claim. Source: docs/theory_results.md, "Paper framing" row 1 and "Kernel-fix research" section; research/theory/propositions.md]
+- [Prop 2, blind step: invariance only (crossing does not move with spike size, one seed); exact step untestable; the intro must not say 8 to 13. Source: docs/theory_results.md, "Prop 2" section]
+- [Prop 3, ceiling: confirmed directly, 7/7 seeds, echo / D_eff 0.970 to 0.999, CUDA T4 only. Source: docs/theory_results.md, "Prop 3" and "Module-level 2³" sections; Fig 3, Table 4]
+- [Prop 4, paired shrink: lemma and mechanism check with a log-based v target; not a method to deploy; m' = m√(v'/v) pre-exists (C-DQN PopArt_rescale). Source: docs/theory_results.md, "Paper framing" row 4]
+- [Prop 5, module 2³: tested and supported. Source: docs/theory_results.md, "Module-level 2³" section; Fig 2, Table 2]
+
+## Results (placeholder for Jasraj; the outline calls it Section 4)
+No prose here. Figures and tables are built from committed results by research/analysis/figures.py (each number
+carries its source file). CUDA and MI300X are never pooled.
+- [Protective v: Fig 1, Table 1a (CUDA) and Table 1b (MI300X)]
+- [Module 2³: Fig 2, Table 2]
+- [Paired shrink against the baselines: Table 3]
+- [Ceiling: Fig 3, Table 4]
+- [Dose-response kernel, coarse-dose predicted against measured: Fig 4]
+- [prereg-v3 confirmatory outcome and its deviations]
+
+---
+
 ### Open items for the authors
 - Write the abstract from the main-finding paragraph.
-- Gao et al. {cite:anon2026newer}: the arXiv ID could not be confirmed, so the citation omits it.
-- `references.bib` fixes for the bib's owner: `anon2026newer` is Gao, Cai, Liu, Zhu and Che (2026). Cite it with
-  no arXiv ID for now: the page at 2612.11735 shows this paper but dates v1 to 15 Sep 2026, which does not fit a
-  2612 (December) ID, so the ID is unconfirmed;
-  `liu2026finitehorizon` lists "Liu, Kang and others" but the authors are Kang Liu and Suyan Li.
+- Gao et al. {cite:gao2026newer}: the arXiv ID could not be confirmed, so the citation omits it (the bib entry, renamed
+  from `anon2026newer`, now lists Gao, Cai, Liu, Zhu and Che; first names to add if a final version shows them).
   `aithal2026megatrondet` and `anon2026adamwspikes` still need their final venue or arXiv entries.
 - §3.5: the localizer is CPU-tested, never run on a GPU; the operator is in PR #58, CPU-tested and unmerged. Move to
   the appendix if neither runs before the freeze; the coordinate-level localizer result (AUROC 0.43–0.70) goes to
