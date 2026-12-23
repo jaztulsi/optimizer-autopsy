@@ -3,8 +3,8 @@
 Draft v0, 2026-12-10; revised 2026-12-22 for the Reviewer's PR #59 points. Covers the introduction, related work,
 setup (Sections 4 to 6 are placeholders). prereg-v3 has now been scored (MI300X, seeds 1–7, `docs/prereg_v3_results.md`); every measured
 number here comes from that note, `docs/prereg_v3.md` or `docs/prereg_v2_results.md`, and losses are in nats. `{cite:key}` is a key in `master-research/references.bib`. `[Prop N, theory
-branch]` marks a statement that waits for a proposition not yet written; it is not asserted here. Kaggle CUDA results
-(`docs/research/kaggle_11m_results.md`) are not used in this draft and are never pooled with MI300X results.
+branch]` marks a statement that waits for a proposition not yet written; it is not asserted here. Results come
+from MI300X and Kaggle T4 (CUDA, `docs/research/kaggle_11m_results.md`), reported separately and never pooled.
 
 ---
 
@@ -36,9 +36,9 @@ their interaction.
 **Contributions.**
 1. **An instrument.** A bitwise-deterministic counterfactual fork harness for optimizer state, with a
    data-aligned clean twin and a determinism gate checked through spike windows, in-process and across processes.
-   The gate has passed on NVIDIA (CUDA) and AMD MI300X GPUs, each checked on its own; every result in this paper
-   comes from one MI300X. A placebo floor of one-ulp perturbations measures numerical chaos, and a data-order spread
-   measures ordinary run-to-run variation (§3.2).
+   The gate has passed on NVIDIA (CUDA) and AMD MI300X GPUs, each checked on its own; results come from one MI300X
+   and Kaggle T4 GPUs, reported separately and never pooled. A placebo floor of one-ulp perturbations measures
+   numerical chaos, and a data-order spread measures ordinary run-to-run variation (§3.2).
 2. **A decomposition.** A causal, time-resolved split of loss-spike damage into direct, m-echo and v-stall parts,
    with an exact interaction term, tested against predictions fixed in a tagged preregistration before the runs.
 3. **Repairs scored against that decomposition.** A reversible moment log (RML) that removes a spike's surviving
@@ -152,8 +152,9 @@ held out for evaluation and never trained on.
 gradient clipping at 1.0, batch 64, 2,000 optimizer steps. Because of the clip, the real spike (c = 1) reaches
 Adam already clipped to norm 1.0.
 
-**Hardware and determinism.** All runs reported here are on one AMD MI300X with deterministic kernels; the bitwise
-gate is re-checked on every changed training loop before its runs count. The total compute budget is 20 GPU-hours.
+**Hardware and determinism.** Results come from one AMD MI300X and Kaggle T4 (NVIDIA CUDA)
+GPUs, reported separately and never pooled. All runs use deterministic kernels; the bitwise gate is re-checked on every
+changed training loop before its runs count. The MI300X compute budget is 20 GPU-hours.
 
 ### 3.6 Statistics
 **Statistics.** The confirmatory runs use seeds 1–7. Seed 0 was run first, under an earlier preregistration
