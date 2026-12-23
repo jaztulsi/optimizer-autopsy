@@ -71,7 +71,7 @@ main>*{min-width:0}
   <div class="meter"><b>0 / 4</b><span>Confirmatory claims with evidence (C-1…C-4); one exploratory hint</span><div class="bar"><i style="width:0%"></i></div></div>
   <div class="meter"><b>~6 / 25</b><span>Modules validated on a GPU (most code is written but unproven)</span><div class="bar"><i style="width:24%"></i></div></div>
   <div class="meter"><b>T0 ✓ · T1 pilot ✓</b><span>GPU ladder (T0–T4)</span><div class="bar"><i style="width:20%"></i></div></div>
-  <div class="meter"><b>~5.1 / 20 h</b><span>GPU-hours used of the 20 we have</span><div class="bar"><i style="width:26%"></i></div></div>
+  <div class="meter"><b>~13.3 / 20 h</b><span>GPU-hours used of the 20 we have</span><div class="bar"><i style="width:67%"></i></div></div>
   <div class="meter"><b>0%</b><span>Paper writing</span><div class="bar"><i style="width:0%"></i></div></div>
   <div class="meter"><b>~10%</b><span>Overall toward a strong P1, measured by evidence, not lines of code</span><div class="bar"><i style="width:10%"></i></div></div>
 </section>
@@ -240,7 +240,7 @@ main>*{min-width:0}
 <td><b>Results frozen; complete paper draft</b></td></tr>
 </table>
 </div>
-<p class="sub">Update 16 Nov: about 5.1 h used, 14.9 h left. Proposed split: G0 0.2 h + prereg-v3 core 7.9 h + RML block 4.0 h (RML-3 kill test 0.2, RML-2 echo checks 0.5, stress bed 3.3) + reserve 2.8 h = 14.9 h, estimated from the measured proxy cost. 24 Nov: Avyank's curvature check is queued for the next session, capped at 0.25 h from the reserve (2.55 h left if it uses all of it). Not funded: prereg-v3 Extension A (3.4 h), RML-2 stall law (3 h) and forecast (2 h). 124M, Pythia-160M and the mid rung are not funded, so Fig 6 stays proxy-only unless new hours arrive. Roles marked “proposed” above still need that person's OK.</p>
+<p class="sub"><b>Update 23 Dec:</b> about 13.3 h used, about 6.7 h left [estimate] (5.1 h by 10 Nov, about 8.2 h on 19 to 20 Dec). The next block is capped at 1.2 h; no box is booked. The 16 Nov plan below is history. Update 16 Nov: about 5.1 h used, 14.9 h left. Proposed split: G0 0.2 h + prereg-v3 core 7.9 h + RML block 4.0 h (RML-3 kill test 0.2, RML-2 echo checks 0.5, stress bed 3.3) + reserve 2.8 h = 14.9 h, estimated from the measured proxy cost. 24 Nov: Avyank's curvature check is queued for the next session, capped at 0.25 h from the reserve (2.55 h left if it uses all of it). Not funded: prereg-v3 Extension A (3.4 h), RML-2 stall law (3 h) and forecast (2 h). 124M, Pythia-160M and the mid rung are not funded, so Fig 6 stays proxy-only unless new hours arrive. Roles marked “proposed” above still need that person's OK.</p>
 </section>
 
 <section id="work">
@@ -392,7 +392,7 @@ main>*{min-width:0}
 <tr><td><i class="dot d-todo"></i></td><td><b>Figures</b>: stub. <b>Drivers</b>: proxy smoke and 124M run are TODO stubs.<br><code>analysis/figures.py · experiments/proxy/smoke.py · experiments/llm124m/run.py</code></td></tr>
 <tr><td><i class="dot d-todo"></i></td><td><b>Scale-up code</b>: NeoX model, Pythia shard loader, QK-Norm / untied / μP variants, experiment YAMLs.<br><code>model/neox.py · tools/pythia_state.py · experiments/autopsy/*.yaml</code></td></tr>
 <tr><td><i class="dot d-todo"></i></td><td><b>Tests for the new code</b> (PLAN §9.2 list): the schedule and fault tests are written (5 Nov, CI-tested); the rest and the math-SDPA HVP determinism check are not.<br><code>research/tests/test_autopsy.py · test_schedule_faults.py</code></td></tr>
-<tr><td><i class="dot d-todo"></i></td><td><b>GPU program</b>: 20 GPU-hours in total, ~5.1 used. T2 as written (50–80 h) does not fit; T3 (200–450 h) and T4 (8 GPUs) need new hours. <b>Writing</b>: P1 not started.</td></tr>
+<tr><td><i class="dot d-todo"></i></td><td><b>GPU program</b>: 20 GPU-hours in total, ~13.3 used, ~6.7 left [estimate]. T2 as written (50–80 h) does not fit; T3 (200–450 h) and T4 (8 GPUs) need new hours. <b>Writing</b>: P1 not started.</td></tr>
 </table>
 </div>
 </section>
