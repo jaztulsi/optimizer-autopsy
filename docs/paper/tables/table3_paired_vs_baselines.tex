@@ -1,0 +1,26 @@
+% source: results/kaggle_11m_2026-12-21/kaggle_11m_results/A2_inj{1000,1800}_s{1..7}/*_repair.json
+% source: results/kaggle_11m_2026-12-21/kaggle_11m_results/A1_{clipoff,surge3}_s{1..5}/
+% built by research/analysis/figures.py; do not edit by hand
+\begin{table}[t]
+\centering
+\caption{Paired Shrink vs baselines, CUDA (Kaggle T4) only. Top: A2, c = 30, damage at step 1999. Bottom: A1, damage at step 1199, 5 seeds. Mean $\pm$ SD (seeds), nats.}
+\label{tab:paired-vs-baselines}
+\begin{tabular}{lrr}
+\toprule
+Arm & spike at 1000 & spike at 1800 \\
+\midrule
+no repair & 0.0209 $\pm$ 0.0015 (7) & 0.0217 $\pm$ 0.0039 (7) \\
+ZClip & 0.0201 $\pm$ 0.0018 (7) & 0.0183 $\pm$ 0.0029 (7) \\
+SPAM & 0.0492 $\pm$ 0.0032 (7) & 0.0225 $\pm$ 0.0032 (7) \\
+Paired Shrink & 0.0054 $\pm$ 0.0039 (7) & 0.0049 $\pm$ 0.0022 (7) \\
+undo m+v & 0.0006 $\pm$ 0.0020 (7) & 0.0000 $\pm$ 0.0021 (7) \\
+\midrule A1 regime & one-step clip-off & surge3, clip 1.0 \\
+no repair (B0) & 0.0270 $\pm$ 0.0022 (5) & -0.0001 $\pm$ 0.0032 (5) \\
+ZClip & 0.0037 $\pm$ 0.0047 (5) & -0.0001 $\pm$ 0.0032 (5) \\
+SPAM & 0.0235 $\pm$ 0.0025 (5) & 0.0000 $\pm$ 0.0031 (5) \\
+reset v & 2.9009 $\pm$ 0.1872 (5) & 0.6243 $\pm$ 0.3336 (5) \\
+RML@3 & 0.0066 $\pm$ 0.0023 (5) & 0.0004 $\pm$ 0.0012 (5) \\
+Paired Shrink & 0.0050 $\pm$ 0.0020 (5) & 0.0011 $\pm$ 0.0044 (5) \\
+\bottomrule
+\end{tabular}
+\end{table}
