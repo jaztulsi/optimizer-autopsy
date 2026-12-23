@@ -1,0 +1,13 @@
+GPU: AMD Instinct MI300X VF
+B0 t=20: left 0.915, lag 5.4 steps, distance 3.642
+B0 t=100: left 0.896, lag 12.2 steps, distance 8.175
+B0 t=200: left 0.932, lag 10.3 steps, distance 8.48
+B0 t=1000: left 0.988, lag 4.9 steps, distance 7.862
+Px10 t=20: left 0.741, lag 16.2 steps, distance 6.558
+Px10 t=100: left 0.754, lag 39.4 steps, distance 15.64
+Px10 t=200: left 0.812, lag 43.9 steps, distance 19.59
+Px10 t=1000: left 0.964, lag 21.0 steps, distance 20.39
+Px30 t=20: left 0.649, lag 20.0 steps, distance 7.546
+Px30 t=100: left 0.590, lag 65.9 steps, distance 19.61
+Px30 t=200: left 0.682, lag 81.3 steps, distance 25.81
+Px30 t=1000: left 0.922, lag 53.0 steps, distance 25.96

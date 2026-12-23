@@ -1,0 +1,37 @@
+{
+ "tags": [
+  "gpu0",
+  "gpu1"
+ ],
+ "recipes": {
+  "noop": {
+   "cross_process_equal": true,
+   "in_process_equal": true,
+   "max_abs_dloss": 0.0,
+   "ms_per_step": [
+    264.9,
+    253.41
+   ]
+  },
+  "lr_bump": {
+   "cross_process_equal": true,
+   "in_process_equal": true,
+   "max_abs_dloss": 0.0,
+   "ms_per_step": [
+    272.04,
+    259.51
+   ]
+  },
+  "corrupt_batch": {
+   "cross_process_equal": true,
+   "in_process_equal": true,
+   "max_abs_dloss": 0.0,
+   "ms_per_step": [
+    286.08,
+    264.16
+   ]
+  }
+ },
+ "probation_inert": [],
+ "PASS": true
+}

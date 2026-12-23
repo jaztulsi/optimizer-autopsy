@@ -1,6 +1,6 @@
 # Optimizer Autopsy: the project in one place
 
-*Updated 2026-11-23. Two versions: a short one (under 2,000 characters) and a long one. Both describe the
+*Updated 2026-12-22. Two versions: a short one (under 2,000 characters) and a long one. Both describe the
 project itself: the idea, what is new about it, how it is built, and what it has found so far. Update both
 together whenever the code or the results change.*
 
@@ -21,20 +21,21 @@ interference between two spikes, and RML repair vs baselines.
 
 **Tactics.**
 - Undo at lags 0…64 traces when memory writes the damage.
-- Re-planting the spike gradient gives dose, ±sign, two-spike and refractory probes.
-- A w/m/v swap factorial and a β1 × β2 cross separate the channels.
 - An effect counts only at \|Δ/σ_chaos\| ≥ 2; thresholds are fixed before data.
 
 **What's new.** Each part has precedent; new is the causal, time-resolved split of a spike's lasting damage into
 direct, m-echo and v-stall parts.
 
-**Built and run (2026-11-10).**
+**Built and run (to 2026-12-22).**
 - Harness: Δ = 0 on CUDA and the AMD MI300X.
-- Pre-registered dose sweep (proxy, seed 0): at realistic dose (c = 1) damage is ≤ 0.0025 nats, so the frozen outcome
-  "no lasting damage at realistic dose" applies.
-- At 10× and 30×: undoing m+v removes 73–103% of the damage; undoing v alone is 2–24× worse.
-- RML at lag 3 closed 68% at step 1800 (bar: 80%).
-- Next: prereg-v3 (seeds 1–7, β arms; tagged 11-23, not run), then RML-1, CWB (RML-1 + w), RML-2 (built, not run) and RML-3 (kill-test hook built). R-F2 predicts v3's β arms. Localizer: CPU-tested only.
+- Frozen replication (small model, seven new seeds): all five primary predictions pass.
+- A real spike (c = 1) leaves no lasting damage (mean +0.0004 nats). Clearing v after it harms.
+- At planted 10× and 30× doses, v cancels most of m's damage, so undoing v alone is worse than nothing; undoing
+  m+v removes nearly all of it.
+- No repair clearly helps at the real spike. RML-2 as built is worse in every seed.
+- Exploratory (3 seeds, v from log): shrinking m too removes undo-v's harm.
+- CUDA, c = 30, 7 seeds: MLP moments hold 72% of group damage; echo stays under its ceiling.
+- Limits: one spike kind, none natural.
 
 ---
 
@@ -167,8 +168,8 @@ detector-timed), SPAM, ZClip, AdaGC, and rollback-and-skip at matched compute.
 | Harness: determinism, name-keyed (w, m, v) snapshots (fp32, tied weights once), trunk with hooks, fork + Δ = 0 gate | ✅ GPU-verified on T4, P100 and the MI300X | `research/harness/` |
 | Cross-process + co-tenancy gate through spike windows | ✅ MI300X: 3 processes bitwise equal | `research/gpu/xproc_gate.py` |
 | Spike recipes + detector (`lr_bump`, `corrupt_batch`, `repeat_ngram`, `v_inflate`, `tiny_eps`, precision) | ✅ CI; three recipes ran on the MI300X | `research/spikes/` |
-| Spike capture (v̄, t0 / fork / matched-normal snapshots) | ✅ Self-check passed on the MI300X from the tag (2026-11-10). Since 11-22 it also saves v̄ at each normal step (6 by default), which the localizer needs; that change has not run on a GPU. The full capture battery has not run | `research/spikes/capture.py` |
-| Baselines: skip (with a tighter clip), resets (m and v, v alone), SPAM, ZClip, AdaGC, skip-step | ✅ CI; ran on the MI300X in the repair battery (2026-11-10), default settings. SPAM's two halves for prereg-v3, `Bspam_clip` and `Bspam_reset`, are wired (PR #28, merged 11-22) | `research/baselines/` |
+| Spike capture (v̄, t0 / fork / matched-normal snapshots) | ✅ Self-check passed on the MI300X from the tag (2026-11-10). Since 11-22 it also saves v̄ at each normal step (6 by default), which the localizer needs; both that change and the full capture battery ran on the MI300X (2026-12-20) | `research/spikes/capture.py` |
+| Baselines: skip, clip, resets, v̄, SPAM, ZClip, AdaGC, skip-step | ✅ CI; ran on the MI300X in the repair battery (2026-11-10), default settings. SPAM's two halves for prereg-v3, `Bspam_clip` and `Bspam_reset`, are wired (PR #28, merged 11-22) | `research/baselines/` |
 | Rollback-and-skip at matched compute | ✅ CI-tested, merged (PRs #20 and #21); ran on the MI300X from the tag. Bitwise replay check owed at the next session | `research/baselines/`, `research/autopsy/mve.py` |
 | Autopsy code: RML undo (m / v / m+v, top-k v, cooldown), planted probes, placebo floor, dose meter, GPU driver `mve`, sealed report | ✅ CI-tested; placebo, dose, cooldown and repair arms ran on the MI300X (2026-11-10) | `research/autopsy/` |
 | Chaos-floor benchmark: 1-ulp placebo forks in the weight, gradient and optimizer-state arms at three phases, data-order forks, a zero-perturbation check, a per-fork release table, and d for spike effects from a matching floor | ◐ K = 8 and K = 16 ran on the MI300X; data-order forks at step 1800 only; K = 111 not run ([`chaos_floor.md`](chaos_floor.md)) | `research/autopsy/` (`--battery chaos`) |
@@ -177,16 +178,51 @@ detector-timed), SPAM, ZClip, AdaGC, and rollback-and-skip at matched compute.
 | Model: GPT-2-style nanoGPT, proxy (≈ 11M params, ≈ 1.3M outside the tied token embedding) and 124M | ✅ proxy trains (held-out loss 10.8 → 2.83 in 2,000 steps) | `research/model/` |
 | LR schedule (warmup + cosine / WSD), applied inside `train_forward`, so trunk, gate and every fork follow it; `lr_bump` and the cooldown arm scale it. No `schedule` key = constant LR, loop unchanged | ◐ written 2026-11-05, CI-tested (fdff507); not run on a GPU | `research/harness/schedule.py` |
 | Bit-flip faults: one fp32 bit of a gradient (`sdc_grad`), of v or of m, at a known step; a parity residual (AdamW's moment recurrence, checked each step) on B\* and B0 | ◐ written 2026-11-05, wired into `mve`, CI-tested (fdff507) | `research/autopsy/faults.py` |
-| Localizer (which coordinates carry the damage), repair operator, theory | ◐ Localizer: `curvature.py` (HVP on the GPT loss, the preconditioned H̃, top-k eigsh) and `poison.py`'s v̄ accumulator (PR #15), then directional SNR, the poison score and selection, the end-to-end pipeline, eigenbasis stability checks, spike-vs-normal validation and a GPU driver (PR #40), all by Avyank and merged 11-22; CPU tests, nothing run on a GPU. Repair operator: `repair/operator.py` edits m and/or v only on a Localization's selected rows (reset, restore toward v̄ with α, the required band-clamp baseline, selective RML-1 undo; CPU tests, not run on a GPU), behind `mve --c3` as `C3-undo@lag` (selective undo on the no-HVP localizer's groups, thresholds from normal steps primed with the trunk) and `Bclamp@lag` (exploratory); RML-1 covers part of the repair; RML-2's core (coordinate probation) is in `autopsy/probation.py` (PR #27), wired into `mve` as the `RML2` and `RML2@win` arms (PR #30, merged 11-20; CPU tests, not run on a GPU). Its echo checks (X4, `method.md` §6.2) are `mve --battery echo`: the echo law in `analysis/damage_law.py` and five arms in `autopsy/echo.py` (PR #51; CPU tests, not run on a GPU). RML-3 (row appeal) waits on its kill test. Part 1 of that test is built: the read-only measurement hook `autopsy/appeal.py` and the `hard_rows` recipe, run as `mve --battery appeal` (PR #50; CPU tests, not run on a GPU). Appeal itself, still unbuilt, restores through the same `undo.undo`. CWB (RML-1 + w, EXPERIMENT_CATALOG A5) is in `autopsy/cwb.py`, behind `mve --cwb` as `CWB@lag` and `RML-w@lag`: it also moves the weights, so the spike's update and its echo go without a rollback (exploratory; CPU tests, not run on a GPU). Damage triage (PLAN_V8 R-F6, exploratory) is in `repair/triage.py`: it predicts which spikes leave damage and repairs nothing (PR #32, merged 11-20; CPU tests, not run on a GPU). Theory has one law: R-F2's m+v coupling law (`theory/coupling.py`, frozen 11-21) predicts the protection share π and Y(undo-v)/Y(undo-m+v) from β1, β2 and the logged dose, with no fitted parameter, scored on prereg-v3's β arms (exploratory; CPU test only). The localizer's output format is fixed in PLAN_V8 §6.4 | `research/localizer/`, `repair/`, `theory/` |
+| Localizer (which coordinates carry the damage), repair operator, theory | ◐ Localizer: `curvature.py` (HVP on the GPT loss, the preconditioned H̃, top-k eigsh) and `poison.py`'s v̄ accumulator (PR #15), then directional SNR, the poison score and selection, the end-to-end pipeline, eigenbasis stability checks, spike-vs-normal validation and a GPU driver (PR #40), all by Avyank and merged 11-22; ran on the MI300X on 2026-12-20 (results in §6). Repair operator: `repair/operator.py` edits m and/or v only on a Localization's selected rows (reset, restore toward v̄ with α, band clamp, selective RML-1 undo), behind `mve --c3` as `C3-undo@lag` and `Bclamp@lag`; it ran at c = 1 only and is kept as an appendix negative result (`docs/theory_results.md`, PR #58); RML-1 covers part of the repair; RML-2's core (coordinate probation) is in `autopsy/probation.py` (PR #27), wired into `mve` as the `RML2` and `RML2@win` arms (PR #30, merged 11-20; ran in prereg-v3). Its echo checks (X4, `method.md` §6.2) are `mve --battery echo`: the echo law in `analysis/damage_law.py` and five arms in `autopsy/echo.py` (PR #51; ran on the MI300X, passed). RML-3 (row appeal) waits on its kill test. Part 1 of that test is built: the read-only measurement hook `autopsy/appeal.py` and the `hard_rows` recipe, run as `mve --battery appeal` (PR #50; ran on the MI300X, passed). Appeal itself, still unbuilt, restores through the same `undo.undo`. CWB (RML-1 + w, EXPERIMENT_CATALOG A5) is in `autopsy/cwb.py`, behind `mve --cwb` as `CWB@lag` and `RML-w@lag`: it also moves the weights, so the spike's update and its echo go without a rollback (exploratory; ran on the MI300X (§6)). Damage triage (PLAN_V8 R-F6, exploratory) is in `repair/triage.py`: it predicts which spikes leave damage and repairs nothing (PR #32, merged 11-20; CPU tests, not run on a GPU). Theory has one law: R-F2's m+v coupling law (`theory/coupling.py`, frozen 11-21) predicts the protection share π and Y(undo-v)/Y(undo-m+v) from β1, β2 and the logged dose, with no fitted parameter, scored on prereg-v3's β arms (exploratory; CPU test only). The localizer's output format is fixed in PLAN_V8 §6.4 | `research/localizer/`, `repair/`, `theory/` |
 | Factorial and causal-oracle modules; GPT-NeoX + Pythia state loader; QK-Norm / μP variants; figures | ⬜ not written | — |
 
 **Known code issues:**
 - Fixed in PR #30 (merged 11-20; CPU tests in CI, nothing run on a GPU): `mve` no longer plants phase-B arms for `sdc_grad` at bit 30, which on a GPU planted a reversed gradient; the test suite stays on the CPU on a GPU machine (`research/tests/conftest.py`), so its seeding tests no longer fail there; `trunk.py`'s `main` runs the environment check in a child process, as `mve` does, instead of crashing after CUDA starts.
 - Fixed before the prereg-v3 tag (PR #43): SPAM's warmup clock counted from the global step, so a fork from step 1000 started `Bspam` and `Bspam_reset` inside the warmup after SPAM's step-999 reset, which the fork never ran (the spike step at about 1% LR, and full `Bspam` inside its 20-step grace, so no clipping). Warmup and grace now follow only resets the fork itself ran; forks from 160, 480 and 1800 are unchanged. prereg-v2's `Bspam` at step 1000 ran with the old clock (`start=0` reproduces it). The SPAM split stays secondary S3 in prereg-v3 (decision 9 in [`prereg_v3.md`](prereg_v3.md)).
 
-### 6 · Results so far (AMD MI300X, 2026-10-27)
+### 6 · Results so far (AMD MI300X)
 
-Evidence: [`results/mi300x_2026-10-27/`](../results/mi300x_2026-10-27/).
+**Pre-registered replication (prereg-v3; MI300X, 2026-12-20; proxy, seeds 1–7, `corrupt_batch`, width 1).** Frozen at
+tag `prereg-v3`; full tables and deviations: [`prereg_v3_results.md`](prereg_v3_results.md). All five primary
+predictions pass at one-sided α = 0.025:
+- **No lasting damage at c = 1:** +0.0004 nats, 95% interval [−0.0010, +0.0019], inside ±0.01.
+- **Clearing v does harm:** 0.148 nats beyond the 0.01 margin, in every seed.
+- **Undoing v alone is worse than nothing** at c = 10 and 30, and v cancels over half of m's damage, more so at c = 30.
+- **Scaling:** m's damage grows like dose squared (slope 2.08); the total grows slower than dose, but only just
+  (p = 0.023, one seed of the wrong sign).
+- **Repair at the real spike:** no arm clearly helps (largest mean gain 0.0014 nats). RML-2 as built is worse in all seeds.
+- **Secondary (no pass/fail):** π falls as β1 rises; SPAM's cost comes from its reset; the β2 test was not testable.
+- **Checks:** Δ = 0; no seed excluded, no arm diverged; a second scorer agrees.
+
+**Exploratory follow-ups (same box, 2026-12-20; proxy; not pre-registered).** Evidence:
+[`results/mi300x_2026-12-19/`](../results/mi300x_2026-12-19/). Damage is the held-out loss gap in nats.
+- **Shrinking m along with v removes undo-v's harm** (seeds 1–3, c = 30, steps 1000 and 1800). After undoing v, m is
+  scaled by min(1, √(v after / v before)). The v level came from the RML undo log; the log-free version is untested. End damage is 0.003–0.012, against 0.178–0.816 for undoing v alone and
+  0.021–0.034 for doing nothing. It meets its bar (within 0.005 of no repair) in every seed. Undoing m+v is still better
+  (−0.001 to 0.006). This shows that shrinking both is enough, not that the square-root ratio is the reason.
+- **Long, mild junk: inconclusive** (seeds 2–4; 100 steps with a quarter of the rows replaced by repeated text,
+  β = (0.9, 0.999)). At k = 900, 0.017–0.019 of damage is left. Undoing m+v removes 19–24% of it and the paired shrink
+  12–18%; the bar was 50%.
+- **The damage is not just a delay** (seed 1, step 1000). After the best time shift, 59–99% of the weight distance
+  between the spiked and clean runs remains.
+- **Moving the weights too (CWB, RML-w) does not help at c = 1** (seeds 1–3): every arm ends within 0.0025 of doing nothing.
+- **RML-3 kill test, part 1: passes** (seed 1, steps 1000 and 1800). The row check flags 32 of 32 planted junk rows and
+  2 of 32 hard but real rows. Parts 2 and 3 have not run.
+- **RML-2 echo checks (X4): pass** (seed 1, steps 1000 and 1800).
+- **Curvature check: passes.** The Hessian-vector product matches finite differences to 9.6e-5 and is bit-reproducible;
+  the top-3 eigenvalues converge.
+- **Localizer, first real run: weak** (20 planted spikes, 5 seeds). Its three scores separate spike steps from normal
+  steps with AUC 0.43, 0.64 and 0.70 (0.5 is guessing). It flags 10 of 10 spikes at step 160, 0 of 10 at step 480, and
+  10 of 60 normal steps. Only 14 of the 20 planted spikes met the spike definition; the other six are `lr_bump`.
+
+The seed-0 results below are the earlier, exploratory runs.
+
+**First session (2026-10-27).** Evidence: [`results/mi300x_2026-10-27/`](../results/mi300x_2026-10-27/).
 
 - **Determinism holds on AMD** [V]:
   - in-process fork gate, Δ = 0;
@@ -196,7 +232,7 @@ Evidence: [`results/mi300x_2026-10-27/`](../results/mi300x_2026-10-27/).
 - **Speed** [V]: 22.2 ms/step solo for the proxy at batch 64, ≈ 33 ms/step per deterministic fork when forks share
   the GPU, and ≈ 1.3× throughput from packing two forks. That is ≈ 43 s (0.012 GPU-h) per end-of-schedule proxy
   branch.
-- **GPU budget:** 20 MI300X-hours in total, about 5.1 used so far. No session is booked (checked 12-06); prereg-v3 (tagged 11-23) E1 runs in the next one.
+- **GPU budget then:** 20 MI300X-hours in total. prereg-v3 later ran on an MI300X box (about 4.6 hours of its own, estimate).
 - **Pilot** [V, exploratory]: 120 of 120 branches with 0 crashes. Width-1 spikes at step 160, seed 0, constant LR,
   with `corrupt_batch` and `repeat_ngram` at β1 = 0.9, `lr_bump`, and `corrupt_batch` at β1 = 0.8 and 0.95.
   - **Spikes this small mostly wash out.** Lasting damage was 0.0003–0.0117 nats, while the 1-ulp chaos scale
@@ -222,6 +258,12 @@ Evidence: [`results/mi300x_2026-10-27/`](../results/mi300x_2026-10-27/).
   repairs.
 - **Ruler:** 10 data-order forks at step 1800 (exploratory) have an SD of 0.0047 nats, about 170,000 times the 1-ulp
   floor there. In that unit, c = 1 damage is 0.5σ and c = 30 damage is 5.2σ.
+
+**Module-level 2³ (Kaggle T4, CUDA, 2026-12-22; never pooled with the MI300X numbers).** 11M model, c = 30 at step
+1000, 7 seeds. Swapping each group's moments between B0 and B* splits the damage that undoing m+v removes: MLP 51.8%,
+QKV 15.2%, LN 5.4%, and 27.5% held by `attn.c_proj`, `wte` and `wpe`, which are in no group (MLP 71.5% of the groups'
+part). Main effects are real; interactions are small. The m-echo stays below its ceiling D in 7 of 7 seeds (0.970 to 0.999
+of D, z = 30 to 30000). The blind step was untestable there. Details: [`theory_results.md`](theory_results.md).
 
 ### 7 · What is new since PLAN_V8 (2026-10-22)
 
@@ -256,6 +298,8 @@ Evidence: [`results/mi300x_2026-10-27/`](../results/mi300x_2026-10-27/).
 | 11-23 | RML-3 kill test, part 1 (PR #50): Appeal's read-only measurement hook `autopsy/appeal.py` (per-row robust z, 16 shadow rows, K steps of evidence, then p and φ; a hooked run is bitwise the plain run) and the `hard_rows` recipe (the highest-loss real rows from a fresh pool), run as `mve --battery appeal`. Its verdicts come from a run that trained on the flagged rows; under Appeal they would be withheld. CPU tests only, nothing run on a GPU. Parts 2 and 3 (always-trim, never-flag, matched placebos, the restore) are built only if criteria (a) and (b) pass |
 | 11-23 | X4, RML-2’s echo checks (PR #51): the echo law E(a, b) of `method.md` §2.2 in `analysis/damage_law.py`; `autopsy/echo.py` plants z·√v on one tensor at a fork’s first step, ±G, under five arms (none, clip, SPAM clip, StableAdamW, undo-v), and reads the echo as (d− − d+)/2 against the law (a step moves w against G); run as `mve --battery echo`. Merged. CPU tests check each arm on the spike step exactly, and at lr 1e-6 the battery measures the law to about 1%; whether it holds at the real LR is the GPU question. `research/gpu/exea_rml.sh` queues kill test part 1 and X4 (≈ 0.2 h [estimate]); it is not in `exea.md` and starts only after prereg-v3’s G0 and timed seed 1, on Jasraj’s go-ahead. Nothing run on a GPU |
 | 11-24 | `exea.md`’s START runs Avyank’s curvature check (PR #54, merged) (`gpu/curvature_run.py`, Task 11: CPU tier, FD sweep, top-3 eigsh on the proxy) once before the prereg-v3 runner, capped at 0.25 h from the reserve, timed per function with `cProfile`; output to `results/exea_prereg_v3/curvature/`. Avyank asked that the next spike capture keep about 20 normal steps per run (default 6; only 7 fit 20 steps apart before the site-160 fork). Nothing run on a GPU |
+| 12-20 | prereg-v3 ran on an MI300X box (55 jobs, 0 failed) and all five primary predictions pass ([`prereg_v3_results.md`](prereg_v3_results.md)) |
+| 12-20 | Exploratory follow-ups ran on the same box: paired shrink (3 seeds, meets its bar), sustained mild junk (inconclusive), jet lag (seed 1), CWB and RML-w (3 seeds), RML-3 kill test part 1 and X4 (both pass), curvature check (passes) and the localizer's first real run (weak). Results in §6 |
 
 ### 8 · Where things live
 

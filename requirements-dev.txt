@@ -10,3 +10,4 @@ curvlinops-for-pytorch==3.0.1
 hessian-eigenthings==1.0.0a5
 pyhessian==0.1
 kaggle==2.2.4
+matplotlib==3.10.0  # paper figures (research/analysis/figures.py); CI only

@@ -1,0 +1,4 @@
+00_setup.sh start 2026-12-19T22:46:00Z
+00_setup.sh rc=0 2026-12-19T22:46:43Z
+10_prereg_v3.sh start 2026-12-19T22:46:43Z
+10_prereg_v3.sh rc=0 2026-12-20T05:15:24Z

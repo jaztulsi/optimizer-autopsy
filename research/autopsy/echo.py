@@ -108,12 +108,12 @@ def make(arm: str, z: float, sign: int, at: int, steps: int, target: str = TARGE
     return hook, out
 
 
-def branches(cfg: dict, at: int, zs, steps: int, extra: dict, target: str = TARGET, seed: int = 0) -> dict:
-    """Every arm at every z, +G and -G, as mve Branches; each fork's log is extra[name] (mve's branch metrics)."""
+def branches(cfg: dict, at: int, zs, steps: int, extra: dict, target: str = TARGET, seed: int = 0, arms=None) -> dict:
+    """Every arm (or just `arms`) at every z, +G and -G, as mve Branches. Each fork logs to extra[name]."""
     from research.harness.fork import Branch
 
     out = {}
-    for arm in ARMS:
+    for arm in arms or ARMS:
         for z in zs:
             for sign in (1, -1):
                 n = name(arm, z, sign)

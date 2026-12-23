@@ -1,0 +1,29 @@
+quadratic DoD OK: hvp rel 1.12e-07, top-3 rel 2.18e-08, 118 matvecs
+preconditioner DoD OK: rel 4.95e-08, sandwich == spec(D^-1 A) to 4.95e-08
+asymmetry guard OK: a drifting operator is refused, not silently solved
+v_bar selfcheck OK: {'n': 5, 'rho': 0.99, 'effective_window': 99.99999999999991, 'debias': 0.04900995010000009, 'first_step': 0, 'last_step': 4, 'pending': 0, 'frozen': False, 'skipped': 0, 'warmed_up': False}
+wrote /shared-docker/oa/ckpt/extra/curvature/task11_curvature_cpu.json
+dim = 11,035,968 over 21 tensors (tied embedding counted once)
+  of which transformer.wte.weight = 9,658,368 (87.5%)
+dim=11,035,968  ||theta||=74.62  ||g||=1.743
+         h       rel_l2            cos       ||fd||       ||Hv||
+   1.0e-01    9.601e-05    1.000000000   5.5618e-02   5.5618e-02
+   3.0e-02    2.397e-04    0.999999881   5.5618e-02   5.5618e-02
+   1.0e-02    5.845e-04    0.999999821   5.5619e-02   5.5618e-02
+   3.0e-03    1.609e-03    0.999998689   5.5620e-02   5.5618e-02
+   1.0e-03    4.571e-03    0.999989450   5.5626e-02   5.5618e-02
+   3.0e-04    1.458e-02    0.999893606   5.5621e-02   5.5618e-02
+   1.0e-04    4.208e-02    0.999114513   5.5620e-02   5.5618e-02
+valley: h=1.0e-01  rel_l2=9.601e-05  cos=1.000000000
+HVP bit-reproducible: OK
+
+mem: {'dim': 11035968, 'k': 3, 'ncv': 20, 'basis_bytes': 1765754880, 'basis_gb': 1.76575488, 'per_vector_mb': 88.287744}
+backend = scipy.sparse.linalg.eigsh (ARPACK implicitly-restarted Lanczos)
+dim=11,035,968  matvecs=91  ncv=20  basis=1.77 GB  converged=True
+symmetry: worst_rel=9.342e-07  symmetric=True
+  lambda_0 = +2.229072e+05   rel_residual = 2.325e-06
+  lambda_1 = +1.643552e+05   rel_residual = 3.171e-06
+  lambda_2 = +1.406790e+05   rel_residual = 4.612e-06
+wrote /shared-docker/oa/ckpt/extra/curvature/task11_curvature_proxy.json
+
+CURVATURE DONE on cuda: dim=11,035,968, FD valley h=1.0e-01 rel_l2=9.601e-05 cos=1.000000000, top-3 lambda_0=+2.2291e+05 (residual 2.33e-06), bit-reproducible=True

@@ -1,0 +1,11 @@
+GPU: Tesla T4
+[echo_w1_inj1000_seed3_b0.9-0.95_echo] X4_none_z30+: val@end=None survival=1
+[echo_w1_inj1000_seed3_b0.9-0.95_echo] X4_none_z30-: val@end=None survival=1
+[echo_w1_inj1000_seed3_b0.9-0.95_echo] X4_none_z300+: val@end=None survival=1
+[echo_w1_inj1000_seed3_b0.9-0.95_echo] X4_none_z300-: val@end=None survival=1
+[echo_w1_inj1000_seed3_b0.9-0.95_echo] X4_none_z3000+: val@end=None survival=1
+[echo_w1_inj1000_seed3_b0.9-0.95_echo] X4_none_z3000-: val@end=None survival=1
+[echo_w1_inj1000_seed3_b0.9-0.95_echo] X4_none_z30000+: val@end=None survival=1
+[echo_w1_inj1000_seed3_b0.9-0.95_echo] X4_none_z30000-: val@end=None survival=1
+[echo_w1_inj1000_seed3_b0.9-0.95_echo] X4 verdict: pass
+/kaggle/working/kaggle_module_2x3_results/ECHO_s3/echo_w1_inj1000_seed3_b0.9-0.95_echo.json

@@ -1,0 +1,124 @@
+=== session 1 start 2026-12-19T22:46:43Z code 1315095 prereg-v3
+primed: AMD Instinct MI300X VF 2.10.0+rocm7.14.1
+[b] noop: in-process equal=True warm 50.6 ms/step
+[b] lr_bump: in-process equal=True warm 47.9 ms/step
+[b] corrupt_batch: in-process equal=True warm 45.9 ms/step
+[a] noop: in-process equal=True warm 47.0 ms/step
+[a] lr_bump: in-process equal=True warm 48.4 ms/step
+[a] corrupt_batch: in-process equal=True warm 48.6 ms/step
+[c] noop: in-process equal=True warm 35.5 ms/step
+[c] lr_bump: in-process equal=True warm 29.9 ms/step
+[c] corrupt_batch: in-process equal=True warm 30.1 ms/step
+s1_inj1000 start 22:47:39
+s1_repair_inj1000 start 22:47:39
+s1_inj1800 start 22:47:39
+s1_repair_inj1800 start 22:47:39
+s1_repair_inj1800 done 22:58:10
+s1_inj1800 done 22:59:55
+s1_repair_inj1000 done 23:09:32
+s1_inj1000 done 23:13:57
+Seed 1 of E1 took 1560 s of GPU wall time, so 7 seeds would take 10920 s against the rule's 21600 s (6 h). E1 runs seeds 1-7.
+s2_inj1000 start 23:13:57
+s2_repair_inj1000 start 23:13:57
+s2_inj1800 start 23:13:57
+s2_repair_inj1800 start 23:13:57
+s3_inj1000 start 23:13:57
+s2_repair_inj1800 done 23:29:56
+s3_repair_inj1000 start 23:29:56
+s2_inj1800 done 23:34:49
+s3_inj1800 start 23:34:49
+s3_inj1800 done 23:55:58
+s3_repair_inj1800 start 23:55:58
+s2_repair_inj1000 done 00:07:09
+s4_inj1000 start 00:07:09
+s3_repair_inj1800 done 00:12:42
+s4_repair_inj1000 start 00:12:42
+s3_repair_inj1000 done 00:20:37
+s4_inj1800 start 00:20:37
+s3_inj1000 done 00:22:58
+s4_repair_inj1800 start 00:22:58
+s2_inj1000 done 00:26:10
+s5_inj1000 start 00:26:10
+s4_repair_inj1800 done 00:38:32
+s5_repair_inj1000 start 00:38:33
+s4_inj1800 done 00:40:48
+s5_inj1800 start 00:40:48
+s4_repair_inj1000 done 01:02:14
+s5_repair_inj1800 start 01:02:14
+s5_inj1800 done 01:03:05
+s6_inj1000 start 01:03:05
+s4_inj1000 done 01:15:25
+s6_repair_inj1000 start 01:15:25
+s5_repair_inj1800 done 01:17:09
+s6_inj1800 start 01:17:09
+s5_repair_inj1000 done 01:30:27
+s6_repair_inj1800 start 01:30:27
+s6_inj1800 done 01:32:51
+s7_inj1000 start 01:32:51
+s5_inj1000 done 01:37:19
+s7_repair_inj1000 start 01:37:19
+s6_repair_inj1800 done 01:41:07
+s7_inj1800 start 01:41:07
+s6_repair_inj1000 done 02:00:14
+s7_repair_inj1800 start 02:00:14
+s7_inj1800 done 02:00:14
+s1_b2_0.95_inj1980 start 02:00:14
+s1_b2_0.95_inj1980 done 02:07:59
+s1_b2_0.99_inj1900 start 02:07:59
+s6_inj1000 done 02:09:07
+s1_b2_0.999_inj1000 start 02:09:07
+s7_repair_inj1800 done 02:13:53
+s1_b2_0.99_inj1000 start 02:13:53
+s7_repair_inj1000 done 02:19:52
+s1_b2_0.999_repair start 02:19:52
+s1_b2_0.99_inj1900 done 02:20:55
+s2_b2_0.95_inj1980 start 02:20:55
+s2_b2_0.95_inj1980 done 02:30:44
+s2_b2_0.99_inj1900 start 02:30:44
+s7_inj1000 done 02:35:31
+s2_b2_0.999_inj1000 start 02:35:31
+s2_b2_0.99_inj1900 done 02:43:56
+s2_b2_0.99_inj1000 start 02:43:56
+s1_b2_0.999_repair done 03:05:46
+s2_b2_0.999_repair start 03:05:46
+s1_b2_0.999_inj1000 done 03:14:13
+s3_b2_0.95_inj1980 start 03:14:13
+s3_b2_0.95_inj1980 done 03:23:28
+s3_b2_0.99_inj1900 start 03:23:28
+s1_b2_0.99_inj1000 done 03:27:18
+s3_b2_0.999_inj1000 start 03:27:18
+s3_b2_0.99_inj1900 done 03:36:12
+s3_b2_0.99_inj1000 start 03:36:12
+s2_b2_0.999_inj1000 done 03:46:18
+s3_b2_0.999_repair start 03:46:18
+s2_b2_0.999_repair done 03:53:10
+s1_b1_0.8 start 03:53:10
+s2_b2_0.99_inj1000 done 03:54:18
+s1_b1_0.95 start 03:54:18
+s1_b1_0.8 done 04:15:34
+s2_b1_0.8 start 04:15:34
+s1_b1_0.95 done 04:16:50
+s2_b1_0.95 start 04:16:50
+s3_b2_0.999_repair done 04:30:39
+s3_b1_0.8 start 04:30:39
+s3_b2_0.999_inj1000 done 04:32:44
+s3_b1_0.95 start 04:32:44
+s2_b1_0.8 done 04:36:50
+s1_chaos_inj160 start 04:36:50
+s2_b1_0.95 done 04:39:31
+s1_chaos_inj500 start 04:39:31
+s3_b2_0.99_inj1000 done 04:48:00
+s1_chaos_inj1000 start 04:48:00
+s3_b1_0.8 done 04:50:49
+s1_chaos_inj1400 start 04:50:49
+s3_b1_0.95 done 04:53:59
+s1_chaos_inj1800 start 04:53:59
+s1_chaos_inj1800 done 05:04:52
+s1_chaos_inj1950 start 05:04:52
+s1_chaos_inj1400 done 05:07:34
+s1_chaos_inj500 done 05:12:11
+s1_chaos_inj1950 done 05:12:16
+s1_chaos_inj1000 done 05:12:51
+s1_chaos_inj160 done 05:15:23
+report rc=0
+ALL_DONE 2026-12-20T05:15:24Z: cancel any remaining Exea bookings

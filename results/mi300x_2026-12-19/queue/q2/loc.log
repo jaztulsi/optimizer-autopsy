@@ -1,0 +1,21 @@
+corrupt_batch-i160-s1 rc=0
+corrupt_batch-i160-s0 rc=0
+corrupt_batch-i160-s2 rc=0
+corrupt_batch-i160-s3 rc=0
+corrupt_batch-i160-s4 rc=0
+corrupt_batch-i480-s0 rc=0
+corrupt_batch-i480-s2 rc=0
+corrupt_batch-i480-s1 rc=0
+corrupt_batch-i480-s3 rc=0
+corrupt_batch-i480-s4 rc=0
+lr_bump-i160-s1 rc=0
+lr_bump-i160-s0 rc=0
+lr_bump-i160-s4 rc=0
+lr_bump-i160-s2 rc=0
+lr_bump-i160-s3 rc=0
+lr_bump-i480-s1 rc=0
+lr_bump-i480-s2 rc=0
+lr_bump-i480-s0 rc=0
+lr_bump-i480-s3 rc=0
+lr_bump-i480-s4 rc=0
+LOC DONE 01:48:01

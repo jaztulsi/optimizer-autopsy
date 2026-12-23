@@ -1,0 +1,9 @@
+GPU: Tesla T4
+[corrupt_batch_w3_inj1000_seed3_b0.9-0.95_repair] B0: val@end=3.161538358245577 survival=1
+[corrupt_batch_w3_inj1000_seed3_b0.9-0.95_repair] B*: val@end=3.1667895955698833 survival=1
+[corrupt_batch_w3_inj1000_seed3_b0.9-0.95_repair] Bvreset: val@end=3.599247068166733 survival=1
+[corrupt_batch_w3_inj1000_seed3_b0.9-0.95_repair] Bspam: val@end=3.1616110929421017 survival=1
+[corrupt_batch_w3_inj1000_seed3_b0.9-0.95_repair] Bzclip: val@end=3.1615383327007294 survival=1
+[corrupt_batch_w3_inj1000_seed3_b0.9-0.95_repair] RML@3: val@end=3.1654667215687886 survival=1
+[corrupt_batch_w3_inj1000_seed3_b0.9-0.95_repair] Paired@0: val@end=3.16106539113181 survival=1
+/kaggle/working/kaggle_11m_results/A1_surge3_s3/corrupt_batch_w3_inj1000_seed3_b0.9-0.95_repair.json

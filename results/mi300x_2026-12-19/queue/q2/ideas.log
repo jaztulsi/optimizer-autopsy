@@ -1,0 +1,21 @@
+ideas start 2026-12-20T05:52:23Z base ee7d5b0 plus:
+44c62b02e9937a67a00a83e5fd4026c5  from_prereg.py
+70e2483f4659766c8a4acb9acf55f7d8  jetlag.py
+b176e5dd78fbcf62b28d8dea61e8a661  paired_shrink.py
+3bf073565e4eaf13921bf5f6c1fd65fe  sustained.py
+paired_shrink start 05:52:23: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.paired_shrink --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --instance /shared-docker/oa/ckpt/prereg_v3/s1_inj1000 --instance /shared-docker/oa/ckpt/prereg_v3/s1_inj1800 --out /shared-docker/oa/ckpt/extra/paired_shrink
+paired_shrink done 06:00:57
+jetlag start 06:00:57: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.jetlag --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --instance /shared-docker/oa/ckpt/prereg_v3/s1_inj1000 --out /shared-docker/oa/ckpt/extra/jetlag
+jetlag done 06:17:17
+sustained_pilot start 06:17:17: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.sustained --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --prereg /shared-docker/oa/ckpt/prereg_v3 --stage pilot --out /shared-docker/oa/ckpt/extra/sustained_pilot
+sustained_pilot done 06:29:22
+Spec 1 verdict: pass; Spec 2 passing width: 100
+sustained_repair start 06:29:22: /shared-docker/oa/ckpt/venv/bin/python -m research.autopsy.sustained --config results/mi300x_2026-10-27/t1_pilot/config.yaml --data-dir /shared-docker/oa/ckpt/data/proxy --prereg /shared-docker/oa/ckpt/prereg_v3 --stage repair --width 100 --seeds 2,3,4 --out /shared-docker/oa/ckpt/extra/sustained_repair
+sustained_repair done 06:55:25
+IDEAS DONE 2026-12-20T06:55:25Z
+ideas start 2026-12-20T06:55:28Z base ee7d5b0 plus:
+44c62b02e9937a67a00a83e5fd4026c5  from_prereg.py
+70e2483f4659766c8a4acb9acf55f7d8  jetlag.py
+b176e5dd78fbcf62b28d8dea61e8a661  paired_shrink.py
+3bf073565e4eaf13921bf5f6c1fd65fe  sustained.py
+Spec 1 verdict: pass; Spec 2 passing width: 100

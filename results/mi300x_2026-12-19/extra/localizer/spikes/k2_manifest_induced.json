@@ -1,0 +1,1049 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "entry_id": "lr_bump-i160-s1-t161",
+      "source": "induced",
+      "recipe": "lr_bump",
+      "recipe_params": {
+        "factor": 50.0
+      },
+      "inject_step": 160,
+      "width": 3,
+      "seed": 1,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 1
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 161,
+      "peak_step": 163,
+      "peak_ratio": 2.9865125994753443,
+      "lead": 2,
+      "detection_mode": "predictive",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 161,
+        "fired": true,
+        "loss_z": 9.923581214797544,
+        "gradnorm_over_ema": 22.989125090193973,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/t0_161.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/fork_160.safetensors",
+      "fork_step": 160,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/vbar_160.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/normal_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/normal_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/normal_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/normal_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/normal_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/normal_140.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/normal_vbar_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/normal_vbar_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/normal_vbar_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/normal_vbar_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/normal_vbar_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/normal_vbar_140.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s1/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "lr_bump-i160-s3-t161",
+      "source": "induced",
+      "recipe": "lr_bump",
+      "recipe_params": {
+        "factor": 50.0
+      },
+      "inject_step": 160,
+      "width": 3,
+      "seed": 3,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 3
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 161,
+      "peak_step": 163,
+      "peak_ratio": 3.3579248519676206,
+      "lead": 2,
+      "detection_mode": "predictive",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 161,
+        "fired": true,
+        "loss_z": 9.24167188910488,
+        "gradnorm_over_ema": 18.438815127010354,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/t0_161.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/fork_160.safetensors",
+      "fork_step": 160,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/vbar_160.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/normal_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/normal_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/normal_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/normal_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/normal_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/normal_140.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/normal_vbar_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/normal_vbar_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/normal_vbar_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/normal_vbar_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/normal_vbar_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/normal_vbar_140.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i160-s3/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "lr_bump-i480-s2-t481",
+      "source": "induced",
+      "recipe": "lr_bump",
+      "recipe_params": {
+        "factor": 50.0
+      },
+      "inject_step": 480,
+      "width": 3,
+      "seed": 2,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 2
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 481,
+      "peak_step": 483,
+      "peak_ratio": 4.30213329286373,
+      "lead": 2,
+      "detection_mode": "predictive",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 481,
+        "fired": true,
+        "loss_z": 18.941282227002578,
+        "gradnorm_over_ema": 19.811626170656723,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/t0_481.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/fork_480.safetensors",
+      "fork_step": 480,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/vbar_480.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/normal_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/normal_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/normal_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/normal_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/normal_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/normal_460.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/normal_vbar_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/normal_vbar_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/normal_vbar_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/normal_vbar_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/normal_vbar_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/normal_vbar_460.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s2/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "lr_bump-i480-s3-t481",
+      "source": "induced",
+      "recipe": "lr_bump",
+      "recipe_params": {
+        "factor": 50.0
+      },
+      "inject_step": 480,
+      "width": 3,
+      "seed": 3,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 3
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 481,
+      "peak_step": 483,
+      "peak_ratio": 2.964312385624823,
+      "lead": 2,
+      "detection_mode": "predictive",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 481,
+        "fired": true,
+        "loss_z": 12.753607198199282,
+        "gradnorm_over_ema": 7.808697988319791,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/t0_481.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/fork_480.safetensors",
+      "fork_step": 480,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/vbar_480.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/normal_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/normal_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/normal_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/normal_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/normal_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/normal_460.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/normal_vbar_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/normal_vbar_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/normal_vbar_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/normal_vbar_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/normal_vbar_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/normal_vbar_460.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/lr_bump-i480-s3/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "corrupt_batch-i160-s0-t160",
+      "source": "induced",
+      "recipe": "corrupt_batch",
+      "recipe_params": {},
+      "inject_step": 160,
+      "width": 1,
+      "seed": 0,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 0
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 160,
+      "peak_step": 160,
+      "peak_ratio": 2.6461370808861093,
+      "lead": 0,
+      "detection_mode": "onset",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 160,
+        "fired": true,
+        "loss_z": 47.998405964837666,
+        "gradnorm_over_ema": 58.52753107595709,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/t0_160.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/fork_160.safetensors",
+      "fork_step": 160,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/vbar_160.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/normal_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/normal_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/normal_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/normal_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/normal_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/normal_140.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/normal_vbar_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/normal_vbar_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/normal_vbar_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/normal_vbar_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/normal_vbar_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/normal_vbar_140.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s0/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "corrupt_batch-i160-s1-t160",
+      "source": "induced",
+      "recipe": "corrupt_batch",
+      "recipe_params": {},
+      "inject_step": 160,
+      "width": 1,
+      "seed": 1,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 1
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 160,
+      "peak_step": 160,
+      "peak_ratio": 2.6705523382198697,
+      "lead": 0,
+      "detection_mode": "onset",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 160,
+        "fired": true,
+        "loss_z": 48.26759564223346,
+        "gradnorm_over_ema": 52.10512298537318,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/t0_160.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/fork_160.safetensors",
+      "fork_step": 160,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/vbar_160.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/normal_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/normal_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/normal_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/normal_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/normal_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/normal_140.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/normal_vbar_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/normal_vbar_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/normal_vbar_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/normal_vbar_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/normal_vbar_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/normal_vbar_140.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s1/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "corrupt_batch-i160-s2-t160",
+      "source": "induced",
+      "recipe": "corrupt_batch",
+      "recipe_params": {},
+      "inject_step": 160,
+      "width": 1,
+      "seed": 2,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 2
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 160,
+      "peak_step": 160,
+      "peak_ratio": 2.6344309880233134,
+      "lead": 0,
+      "detection_mode": "onset",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 160,
+        "fired": true,
+        "loss_z": 48.263879400262645,
+        "gradnorm_over_ema": 63.80950264306856,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/t0_160.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/fork_160.safetensors",
+      "fork_step": 160,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/vbar_160.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/normal_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/normal_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/normal_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/normal_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/normal_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/normal_140.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/normal_vbar_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/normal_vbar_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/normal_vbar_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/normal_vbar_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/normal_vbar_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/normal_vbar_140.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s2/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "corrupt_batch-i160-s3-t160",
+      "source": "induced",
+      "recipe": "corrupt_batch",
+      "recipe_params": {},
+      "inject_step": 160,
+      "width": 1,
+      "seed": 3,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 3
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 160,
+      "peak_step": 160,
+      "peak_ratio": 2.593545105967638,
+      "lead": 0,
+      "detection_mode": "onset",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 160,
+        "fired": true,
+        "loss_z": 45.27732306349161,
+        "gradnorm_over_ema": 64.43352506248279,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/t0_160.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/fork_160.safetensors",
+      "fork_step": 160,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/vbar_160.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/normal_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/normal_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/normal_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/normal_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/normal_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/normal_140.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/normal_vbar_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/normal_vbar_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/normal_vbar_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/normal_vbar_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/normal_vbar_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/normal_vbar_140.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s3/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "corrupt_batch-i160-s4-t160",
+      "source": "induced",
+      "recipe": "corrupt_batch",
+      "recipe_params": {},
+      "inject_step": 160,
+      "width": 1,
+      "seed": 4,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 4
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 160,
+      "peak_step": 160,
+      "peak_ratio": 2.723268083719177,
+      "lead": 0,
+      "detection_mode": "onset",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 160,
+        "fired": true,
+        "loss_z": 48.19899205215645,
+        "gradnorm_over_ema": 61.84699105452531,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/t0_160.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/fork_160.safetensors",
+      "fork_step": 160,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/vbar_160.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/normal_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/normal_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/normal_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/normal_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/normal_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/normal_140.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/normal_vbar_40.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/normal_vbar_60.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/normal_vbar_80.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/normal_vbar_100.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/normal_vbar_120.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/normal_vbar_140.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i160-s4/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "corrupt_batch-i480-s0-t480",
+      "source": "induced",
+      "recipe": "corrupt_batch",
+      "recipe_params": {},
+      "inject_step": 480,
+      "width": 1,
+      "seed": 0,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 0
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 480,
+      "peak_step": 480,
+      "peak_ratio": 3.1996334434295273,
+      "lead": 0,
+      "detection_mode": "onset",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 480,
+        "fired": true,
+        "loss_z": 71.80144931431157,
+        "gradnorm_over_ema": 114.17375014164216,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/t0_480.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/fork_480.safetensors",
+      "fork_step": 480,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/vbar_480.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/normal_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/normal_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/normal_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/normal_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/normal_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/normal_460.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/normal_vbar_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/normal_vbar_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/normal_vbar_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/normal_vbar_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/normal_vbar_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/normal_vbar_460.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s0/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "corrupt_batch-i480-s1-t480",
+      "source": "induced",
+      "recipe": "corrupt_batch",
+      "recipe_params": {},
+      "inject_step": 480,
+      "width": 1,
+      "seed": 1,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 1
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 480,
+      "peak_step": 480,
+      "peak_ratio": 3.145956686539872,
+      "lead": 0,
+      "detection_mode": "onset",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 480,
+        "fired": true,
+        "loss_z": 69.31716649553046,
+        "gradnorm_over_ema": 112.62673778110768,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/t0_480.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/fork_480.safetensors",
+      "fork_step": 480,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/vbar_480.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/normal_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/normal_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/normal_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/normal_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/normal_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/normal_460.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/normal_vbar_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/normal_vbar_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/normal_vbar_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/normal_vbar_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/normal_vbar_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/normal_vbar_460.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s1/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "corrupt_batch-i480-s2-t480",
+      "source": "induced",
+      "recipe": "corrupt_batch",
+      "recipe_params": {},
+      "inject_step": 480,
+      "width": 1,
+      "seed": 2,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 2
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 480,
+      "peak_step": 480,
+      "peak_ratio": 3.19951903433301,
+      "lead": 0,
+      "detection_mode": "onset",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 480,
+        "fired": true,
+        "loss_z": 70.70421751205896,
+        "gradnorm_over_ema": 100.00392078679624,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/t0_480.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/fork_480.safetensors",
+      "fork_step": 480,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/vbar_480.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/normal_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/normal_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/normal_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/normal_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/normal_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/normal_460.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/normal_vbar_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/normal_vbar_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/normal_vbar_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/normal_vbar_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/normal_vbar_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/normal_vbar_460.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s2/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "corrupt_batch-i480-s3-t480",
+      "source": "induced",
+      "recipe": "corrupt_batch",
+      "recipe_params": {},
+      "inject_step": 480,
+      "width": 1,
+      "seed": 3,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 3
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 480,
+      "peak_step": 480,
+      "peak_ratio": 3.297491551417124,
+      "lead": 0,
+      "detection_mode": "onset",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 480,
+        "fired": true,
+        "loss_z": 76.80459664849081,
+        "gradnorm_over_ema": 124.02182106706712,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/t0_480.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/fork_480.safetensors",
+      "fork_step": 480,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/vbar_480.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/normal_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/normal_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/normal_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/normal_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/normal_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/normal_460.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/normal_vbar_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/normal_vbar_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/normal_vbar_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/normal_vbar_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/normal_vbar_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/normal_vbar_460.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s3/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    },
+    {
+      "entry_id": "corrupt_batch-i480-s4-t480",
+      "source": "induced",
+      "recipe": "corrupt_batch",
+      "recipe_params": {},
+      "inject_step": 480,
+      "width": 1,
+      "seed": 4,
+      "config_path": "research/experiments/proxy/config.yaml",
+      "config_overrides": {
+        "train.batch_size": 16,
+        "seed": 4
+      },
+      "data_preset": "proxy",
+      "data_revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+      "t0": 480,
+      "peak_step": 480,
+      "peak_ratio": 3.2237750160032776,
+      "lead": 0,
+      "detection_mode": "onset",
+      "detector_params": {
+        "z": 4.0,
+        "win": 20,
+        "ema_beta": 0.9,
+        "ema_mult": 3.0,
+        "warmup": 10,
+        "use_gradnorm": true
+      },
+      "trigger_stat": {
+        "step": 480,
+        "fired": true,
+        "loss_z": 71.39852246267844,
+        "gradnorm_over_ema": 108.30970617496403,
+        "nonfinite": false
+      },
+      "t0_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/t0_480.safetensors",
+      "fork_snapshot_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/fork_480.safetensors",
+      "fork_step": 480,
+      "vbar_uri": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/vbar_480.safetensors",
+      "normal_snapshot_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/normal_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/normal_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/normal_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/normal_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/normal_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/normal_460.safetensors"
+      ],
+      "normal_vbar_uris": [
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/normal_vbar_360.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/normal_vbar_380.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/normal_vbar_400.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/normal_vbar_420.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/normal_vbar_440.safetensors",
+        "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/normal_vbar_460.safetensors"
+      ],
+      "probe": {
+        "split": "val",
+        "idx": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "batch": 16
+      },
+      "label": "provisional",
+      "evidence": "/shared-docker/oa/ckpt/extra/localizer/spikes/capture_runs/corrupt_batch-i480-s4/run.json",
+      "hardware": {
+        "gpu": "AMD Instinct MI300X VF",
+        "torch": "2.10.0+rocm7.14.1",
+        "backend": "rocm",
+        "deterministic": true
+      }
+    }
+  ]
+}

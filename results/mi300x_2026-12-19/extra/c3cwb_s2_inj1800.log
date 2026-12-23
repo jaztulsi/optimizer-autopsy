@@ -1,0 +1,25 @@
+GPU: AMD Instinct MI300X VF
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] B0: val@end=2.8036745262145994 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] B*: val@end=2.802980442047119 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Bg: val@end=2.8091915035247803 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Bs: val@end=2.804828109741211 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Bskipstep_det: val@end=2.803167667388916 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Brollback: val@end=2.8046316623687746 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Brollback_k: val@end=2.8097229290008543 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Bskipstep: val@end=2.802523469924927 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Bvreset: val@end=3.8724991130828856 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Bspam: val@end=2.8076219177246093 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Bspam_clip: val@end=2.803912696838379 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Bspam_reset: val@end=2.807401990890503 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Bzclip: val@end=2.803674507141113 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Badagc: val@end=2.8074992656707765 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] RML@3: val@end=2.8038329124450683 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] RML-cool@3: val@end=2.8061338806152345 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] RML-sel@3: val@end=2.8038102531433107 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] RML2: val@end=2.8121986293792727 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] RML2@win: val@end=2.803269691467285 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] CWB@3: val@end=2.8036830615997315 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] RML-w@3: val@end=2.8039767742156982 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] C3-undo@3: val@end=2.8036076736450197 survival=1
+[corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair] Bclamp@3: val@end=2.8035555839538575 survival=1
+/shared-docker/oa/ckpt/extra/c3cwb_s2_inj1800/corrupt_batch_w1_inj1800_seed2_b0.9-0.95_repair.json

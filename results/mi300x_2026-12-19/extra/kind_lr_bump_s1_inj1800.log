@@ -1,0 +1,23 @@
+GPU: AMD Instinct MI300X VF
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] B0: val@end=2.8463394451141357 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] B*: val@end=2.8407933139801025 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] Bg: val@end=2.854445819854736 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] Bs: val@end=2.8480919361114503 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] Bskipstep_det: val@end=2.8488072776794433 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] Brollback: val@end=2.84283483505249 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] Brollback_k: val@end=2.848137788772583 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] Bskipstep: val@end=2.839264259338379 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] Bvreset: val@end=4.537265014648438 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] Bspam: val@end=2.8499416160583495 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] Bspam_clip: val@end=2.8466201400756836 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] Bspam_reset: val@end=2.849631690979004 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] Bzclip: val@end=2.8463394260406494 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] Badagc: val@end=2.8556082916259764 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] RML@3: val@end=2.8463394451141357 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] RML-cool@3: val@end=2.8463394451141357 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] RML-sel@3: val@end=2.8463394451141357 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] RML2: val@end=2.855178508758545 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] RML2@win: val@end=2.8464027309417723 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] CWB@3: val@end=2.8460385322570803 survival=1
+[lr_bump_w1_inj1800_seed1_b0.9-0.95_repair] RML-w@3: val@end=2.8467466545104982 survival=1
+/shared-docker/oa/ckpt/extra/kind_lr_bump_s1_inj1800/lr_bump_w1_inj1800_seed1_b0.9-0.95_repair.json

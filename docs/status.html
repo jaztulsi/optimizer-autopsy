@@ -56,6 +56,8 @@ main>*{min-width:0}
 <main>
 <header>
   <h1>Optimizer Autopsy: where the project stands</h1>
+  <p class="sub"><b>20 Dec 2026 (UTC):</b> prereg-v3 ran on an MI300X box (55 jobs, 7 seeds, 0 failed) and all five primary predictions pass (<code>docs/prereg_v3_results.md</code>). The same box also ran exploratory tests. Shrinking m along with v removes undo-v’s harm in all 3 seeds run. The long, mild junk test is inconclusive. The RML-3 kill test part 1, the RML-2 echo checks (X4) and the curvature check pass. The localizer’s first real run is weak: AUC 0.43 to 0.70, where 0.5 is guessing. The box is closed now. Both Muon tests were cut off with no result, and seeds 4 to 7 of the paired shrink are missing. Numbers: <code>docs/SUMMARY.md</code> §6. The older entries below are kept as they were written.</p>
+  <p class="sub"><b>6 Dec 2026:</b> Nothing has run on the MI300X since 10 Nov, so G0, the curvature check and prereg-v3 are all still to do; the code for them is ready in <code>exea.md</code>. The GPU weeks move back one week (see “Week by week” below), if the first session runs by 13 Dec. The prereg-v3 scorer is written (<code>analysis/prereg_v3.py</code>, PR #57, open, CI green; CPU tests on made-up data). The localizer's first real data needs <code>capture --battery</code> and then <code>localize_run --battery</code>; neither is queued, and the second is priced once the curvature check has timed the eigensolve.</p>
   <p class="sub"><b>24 Nov 2026:</b> PR #54 is merged: at Avyank's request, <code>exea.md</code>'s START now runs his curvature check once before the prereg-v3 runner (<code>gpu/curvature_run.py</code>, Task 11: the CPU tier, then the FD sweep and top-3 eigsh on the proxy). It is capped at 0.25 h from the reserve and timed per function with <code>cProfile</code>, since its JSON has no wall-clock field. Its output goes to <code>results/exea_prereg_v3/curvature/</code>. It has not run, and it waits on the same go-ahead as the session. Avyank also asked that the next spike capture keep about 20 normal steps per run; that capture is not priced yet.</p>
   <p class="sub"><b>23 Nov 2026:</b> PR #50 is merged (RML-3 kill test part 1: Appeal’s read-only hook and the <code>hard_rows</code> recipe). PR #51 is merged too: X4, RML-2’s echo checks: the echo law in <code>analysis/damage_law.py</code>, five arms in <code>autopsy/echo.py</code> (none, clip, SPAM clip, StableAdamW, undo-v) and <code>mve --battery echo</code>. Its CPU test runs the battery at lr 1e-6, where the law should be near exact, and measures it to about 1%; that checks the instrument, not the law at the real learning rate, which is X4’s GPU question. Both GPU runs, kill test part 1 and X4, are queued in <code>research/gpu/exea_rml.sh</code> (about 18,000 fork-steps, about 0.2 h [estimate], inside the 0.7 h the ledger gives them). That file is not wired into <code>exea.md</code>: it starts only after prereg-v3’s G0 passes and its seed 1 is timed, and only on Jasraj’s go-ahead. Nothing else in Jasraj’s rows for this week or next can be built without the GPU. No GPU time used since 10 Nov.</p>
   <p class="sub"><b>22 Nov 2026:</b> PRs #15, #28 (<code>Bspam_clip</code>, <code>Bspam_reset</code>), #40 (the localizer: <code>snr.py</code>, <code>poison.localize</code>, <code>pipeline.py</code>, the driver <code>localize_run.py</code>) and #41 are merged. #41 makes capture's v̄ debiased, saves v̄ at each kept normal step (<code>run.json["normal_vbars"]</code>, recorded by <code>spikes/k2.py</code> as well) and adds the exact sign-flip test prereg-v3 uses (<code>stats.sign_flip_p</code>). The localizer reads capture's v̄; the accumulator stays for online use. All of this is CPU-tested only; none of it has run on a GPU. Merged: PR #42 (answers to prereg-v3's nine open decisions: seven seeds, Extension A removed, the SPAM split moved to secondary S3) and PR #43 (SPAM's warmup and grace now restart only after resets the fork itself ran, so the fork from step 1000 runs at full LR; <code>start=0</code> gives back prereg-v2's clock). Both merged, and prereg-v3 was signed off and tagged <code>prereg-v3</code> on 23 Nov (UTC); S3 stays secondary. No GPU time used since 10 Nov.</p>
@@ -69,7 +71,7 @@ main>*{min-width:0}
   <div class="meter"><b>0 / 4</b><span>Confirmatory claims with evidence (C-1…C-4); one exploratory hint</span><div class="bar"><i style="width:0%"></i></div></div>
   <div class="meter"><b>~6 / 25</b><span>Modules validated on a GPU (most code is written but unproven)</span><div class="bar"><i style="width:24%"></i></div></div>
   <div class="meter"><b>T0 ✓ · T1 pilot ✓</b><span>GPU ladder (T0–T4)</span><div class="bar"><i style="width:20%"></i></div></div>
-  <div class="meter"><b>~5.1 / 20 h</b><span>GPU-hours used of the 20 we have</span><div class="bar"><i style="width:26%"></i></div></div>
+  <div class="meter"><b>~13.3 / 20 h</b><span>GPU-hours used of the 20 we have</span><div class="bar"><i style="width:67%"></i></div></div>
   <div class="meter"><b>0%</b><span>Paper writing</span><div class="bar"><i style="width:0%"></i></div></div>
   <div class="meter"><b>~10%</b><span>Overall toward a strong P1, measured by evidence, not lines of code</span><div class="bar"><i style="width:10%"></i></div></div>
 </section>
@@ -142,7 +144,7 @@ main>*{min-width:0}
 <tr><td><b>Arya</b><br><code>aryakumarn · invited 20 Nov</code></td>
 <td>Nothing yet</td>
 <td><ul class="tight"><li>Proposed for attribution (<code>analysis/attribution.py</code>), which had no owner</li></ul></td>
-<td><ul class="tight"><li>Accept the invite (lapses about 27 Nov)</li></ul></td>
+<td><ul class="tight"><li>The 20 Nov invite lapsed unaccepted; it has to be sent again</li></ul></td>
 <td>—</td>
 <td>None of his own: patch forks run in Jasraj's sessions, if priced</td></tr>
 </table>
@@ -173,7 +175,7 @@ main>*{min-width:0}
 <td>Nothing to start</td></tr>
 <tr><td><b>Arya</b><br>Attribution (proposed)</td>
 <td><ul class="tight"><li><code>research/analysis/attribution.py</code>, which had no owner</li><li>The §6.4 <code>Localization</code> check, the group patch (restore chosen groups' m and v from B*) and the necessity and sufficiency test that gives C2 its ground truth S*</li><li>Code with CPU tests; no GPU of his own</li></ul></td>
-<td><ul class="tight"><li>Accept the GitHub invite (re-sent 20 Nov, lapses about 27 Nov)</li><li>The <code>Localization</code> check and the group patch, with CPU tests</li><li>The necessity and sufficiency test; agree the interface with Avyank, whose oracle calls it</li><li>Attribution paragraph to Eknoor by 20 Dec</li></ul></td>
+<td><ul class="tight"><li>Accept a new GitHub invite (the 20 Nov one lapsed)</li><li>The <code>Localization</code> check and the group patch, with CPU tests</li><li>The necessity and sufficiency test; agree the interface with Avyank, whose oracle calls it</li><li>Attribution paragraph to Eknoor by 20 Dec</li></ul></td>
 <td>Accepting the invite, and his OK on the role</td></tr>
 </table>
 </div>
@@ -183,6 +185,7 @@ main>*{min-width:0}
 <section id="weekly">
 <h2>Week by week to 31 Dec</h2>
 <p class="sub">Goal: frozen results and a complete paper draft by 31 Dec. January is for the reviewer simulation, fixes and the ICML submission. Full version: <code>PLAN_V8.md</code> §11.2.</p>
+<p class="sub"><b>Update 6 Dec (proposed):</b> no GPU work in the 23 Nov – 6 Dec rows has run. New GPU dates: <b>7–13 Dec</b> G0, the curvature check and all of prereg-v3 (≈ 8.35 h, at least 3 daily windows); <b>14–20 Dec</b> RML-3 kill test, X4 and the stress bed (≈ 4.0 h, at least 2 windows); <b>21–27 Dec</b> draft 1; <b>28–31 Dec</b> number checks, draft 2, freeze. If no session has run by 13 Dec, the GPU-delay rule applies (<code>PLAN_V8.md</code> §4: P1 moves to NeurIPS 2027).</p>
 <div class="people">
 <table style="min-width:1200px">
 <tr><th>Week · GPU</th><th>Jasraj</th><th>Eddie</th><th>Avyank</th><th>Eknoor</th><th>Arya (proposed)</th><th>Done by Sunday</th></tr>
@@ -237,7 +240,7 @@ main>*{min-width:0}
 <td><b>Results frozen; complete paper draft</b></td></tr>
 </table>
 </div>
-<p class="sub">Update 16 Nov: about 5.1 h used, 14.9 h left. Proposed split: G0 0.2 h + prereg-v3 core 7.9 h + RML block 4.0 h (RML-3 kill test 0.2, RML-2 echo checks 0.5, stress bed 3.3) + reserve 2.8 h = 14.9 h, estimated from the measured proxy cost. 24 Nov: Avyank's curvature check is queued for the next session, capped at 0.25 h from the reserve (2.55 h left if it uses all of it). Not funded: prereg-v3 Extension A (3.4 h), RML-2 stall law (3 h) and forecast (2 h). 124M, Pythia-160M and the mid rung are not funded, so Fig 6 stays proxy-only unless new hours arrive. Roles marked “proposed” above still need that person's OK.</p>
+<p class="sub"><b>Update 23 Dec:</b> about 13.3 h used, about 6.7 h left [estimate] (5.1 h by 10 Nov, about 8.2 h on 19 to 20 Dec). The next block is capped at 1.2 h; no box is booked. The 16 Nov plan below is history. Update 16 Nov: about 5.1 h used, 14.9 h left. Proposed split: G0 0.2 h + prereg-v3 core 7.9 h + RML block 4.0 h (RML-3 kill test 0.2, RML-2 echo checks 0.5, stress bed 3.3) + reserve 2.8 h = 14.9 h, estimated from the measured proxy cost. 24 Nov: Avyank's curvature check is queued for the next session, capped at 0.25 h from the reserve (2.55 h left if it uses all of it). Not funded: prereg-v3 Extension A (3.4 h), RML-2 stall law (3 h) and forecast (2 h). 124M, Pythia-160M and the mid rung are not funded, so Fig 6 stays proxy-only unless new hours arrive. Roles marked “proposed” above still need that person's OK.</p>
 </section>
 
 <section id="work">
@@ -389,7 +392,7 @@ main>*{min-width:0}
 <tr><td><i class="dot d-todo"></i></td><td><b>Figures</b>: stub. <b>Drivers</b>: proxy smoke and 124M run are TODO stubs.<br><code>analysis/figures.py · experiments/proxy/smoke.py · experiments/llm124m/run.py</code></td></tr>
 <tr><td><i class="dot d-todo"></i></td><td><b>Scale-up code</b>: NeoX model, Pythia shard loader, QK-Norm / untied / μP variants, experiment YAMLs.<br><code>model/neox.py · tools/pythia_state.py · experiments/autopsy/*.yaml</code></td></tr>
 <tr><td><i class="dot d-todo"></i></td><td><b>Tests for the new code</b> (PLAN §9.2 list): the schedule and fault tests are written (5 Nov, CI-tested); the rest and the math-SDPA HVP determinism check are not.<br><code>research/tests/test_autopsy.py · test_schedule_faults.py</code></td></tr>
-<tr><td><i class="dot d-todo"></i></td><td><b>GPU program</b>: 20 GPU-hours in total, ~5.1 used. T2 as written (50–80 h) does not fit; T3 (200–450 h) and T4 (8 GPUs) need new hours. <b>Writing</b>: P1 not started.</td></tr>
+<tr><td><i class="dot d-todo"></i></td><td><b>GPU program</b>: 20 GPU-hours in total, ~13.3 used, ~6.7 left [estimate]. T2 as written (50–80 h) does not fit; T3 (200–450 h) and T4 (8 GPUs) need new hours. <b>Writing</b>: P1 not started.</td></tr>
 </table>
 </div>
 </section>

@@ -1,0 +1,102 @@
+[{"stream_name":"stderr","time":1.271715841,"data":"Cloning into '/tmp/oa/repo'...\n"}
+,{"stream_name":"stdout","time":3.211799718,"data":"+ /usr/bin/python3 -m pip install -q -r research/requirements.txt\n"}
+,{"stream_name":"stderr","time":493.565823733,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":493.565861192,"data":"bigframes 2.51.0 requires google-cloud-bigquery-storage\u003c3.0.0,\u003e=2.30.0, which is not installed.\n"}
+,{"stream_name":"stderr","time":493.565865898,"data":"bayesian-optimization 3.4.0 requires numpy\u003e=2.1.3; python_full_version == \"3.13.*\", but you have numpy 2.0.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565869702,"data":"ydata-profiling 4.18.4 requires PyYAML\u003c6.1,\u003e=6.0.3, but you have pyyaml 6.0.1 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565872921,"data":"mne 1.13.2 requires numpy\u003c3,\u003e=2.1, but you have numpy 2.0.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565876071,"data":"litellm 1.109.1 requires pyyaml\u003c7.0,\u003e=6.0.3, but you have pyyaml 6.0.1 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565879189,"data":"dopamine-rl 4.1.2 requires gym\u003c=0.25.2, but you have gym 0.26.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565882225,"data":"moviepy 1.0.3 requires decorator\u003c5.0,\u003e=4.0.2, but you have decorator 5.3.1 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565885238,"data":"ml-dtypes 0.6.0 requires numpy\u003e=2.1.0; python_version \u003e= \"3.13\", but you have numpy 2.0.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565888383,"data":"tobler 0.14.0 requires tqdm\u003e=4.67, but you have tqdm 4.66.4 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565891383,"data":"transformers 5.20.2 requires huggingface-hub\u003c3.0,\u003e=1.31.0, but you have huggingface-hub 1.11.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.56589445,"data":"transformers 5.20.2 requires safetensors\u003e=0.8.0, but you have safetensors 0.7.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565897426,"data":"jax 0.11.1 requires numpy\u003e=2.1, but you have numpy 2.0.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565900343,"data":"torchvision 0.26.0+cu130 requires torch==2.11.0, but you have torch 2.10.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565903315,"data":"ydf 0.15.0 requires protobuf\u003c7.0.0,\u003e=5.29.1, but you have protobuf 7.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565906346,"data":"dm-tree 0.1.10 requires numpy\u003e=2.1.0; python_version \u003e= \"3.13\", but you have numpy 2.0.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565909467,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 1.11.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565912748,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 1.11.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565916051,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.56592061,"data":"cuda-python 13.0.3 requires cuda-bindings~=13.0.3, but you have cuda-bindings 12.9.4 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.56592359,"data":"dataproc-spark-connect 1.1.0 requires tqdm\u003e=4.67, but you have tqdm 4.66.4 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565926538,"data":"tifffile 2026.10.15 requires numpy\u003e=2.1, but you have numpy 2.0.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565936447,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 1.11.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565939047,"data":"diffusers 0.42.0 requires safetensors\u003e=0.8.0, but you have safetensors 0.7.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":493.565941411,"data":"google-adk 2.7.1 requires pyyaml\u003c7,\u003e=6.0.2, but you have pyyaml 6.0.1 which is incompatible.\n"}
+,{"stream_name":"stdout","time":494.336713421,"data":"+ /usr/bin/python3 -c from research.harness.preflight import check_env; check_env()\n"}
+,{"stream_name":"stdout","time":496.627983597,"data":"GPU: Tesla T4\n"}
+,{"stream_name":"stdout","time":499.392782323,"data":"+ /usr/bin/python3 -m research.data.prepare proxy --out-root /tmp/oa/data\n"}
+,{"stream_name":"stderr","time":504.30893886,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":561.895846723,"data":"wrote /tmp/oa/data/proxy\n"}
+,{"stream_name":"stdout","time":562.610036643,"data":"+ /usr/bin/python3 -m research.gpu.xproc_gate prime --out /kaggle/working/kaggle_module_2x3_results/gate --batch 32\n"}
+,{"stream_name":"stdout","time":576.074694231,"data":"primed: Tesla T4 2.10.0+cu128\n"}
+,{"stream_name":"stdout","time":642.095317654,"data":"[gpu1] noop: in-process equal=True warm 252.4 ms/step\n"}
+,{"stream_name":"stdout","time":642.095354273,"data":"[gpu1] lr_bump: in-process equal=True warm 257.8 ms/step\n"}
+,{"stream_name":"stdout","time":642.09536062,"data":"[gpu1] corrupt_batch: in-process equal=True warm 268.8 ms/step\n"}
+,{"stream_name":"stdout","time":642.204094223,"data":"[gpu0] noop: in-process equal=True warm 253.7 ms/step\n"}
+,{"stream_name":"stdout","time":642.204125349,"data":"[gpu0] lr_bump: in-process equal=True warm 259.6 ms/step\n"}
+,{"stream_name":"stdout","time":642.204143456,"data":"[gpu0] corrupt_batch: in-process equal=True warm 268.4 ms/step\n"}
+,{"stream_name":"stdout","time":642.957254066,"data":"+ /usr/bin/python3 -m research.gpu.xproc_gate compare --out /kaggle/working/kaggle_module_2x3_results/gate\n"}
+,{"stream_name":"stdout","time":643.057883756,"data":"{\n"}
+,{"stream_name":"stdout","time":643.057913489,"data":" \"tags\": [\n"}
+,{"stream_name":"stdout","time":643.057919242,"data":"  \"gpu0\",\n"}
+,{"stream_name":"stdout","time":643.057923525,"data":"  \"gpu1\"\n"}
+,{"stream_name":"stdout","time":643.05792783,"data":" ],\n"}
+,{"stream_name":"stdout","time":643.057938181,"data":" \"recipes\": {\n"}
+,{"stream_name":"stdout","time":643.05794158,"data":"  \"noop\": {\n"}
+,{"stream_name":"stdout","time":643.057944418,"data":"   \"cross_process_equal\": true,\n"}
+,{"stream_name":"stdout","time":643.057947494,"data":"   \"in_process_equal\": true,\n"}
+,{"stream_name":"stdout","time":643.057950522,"data":"   \"max_abs_dloss\": 0.0,\n"}
+,{"stream_name":"stdout","time":643.057953494,"data":"   \"ms_per_step\": [\n"}
+,{"stream_name":"stdout","time":643.057956381,"data":"    253.65,\n"}
+,{"stream_name":"stdout","time":643.05795931,"data":"    252.44\n"}
+,{"stream_name":"stdout","time":643.05796208,"data":"   ]\n"}
+,{"stream_name":"stdout","time":643.057965055,"data":"  },\n"}
+,{"stream_name":"stdout","time":643.057967855,"data":"  \"lr_bump\": {\n"}
+,{"stream_name":"stdout","time":643.057970676,"data":"   \"cross_process_equal\": true,\n"}
+,{"stream_name":"stdout","time":643.057973557,"data":"   \"in_process_equal\": true,\n"}
+,{"stream_name":"stdout","time":643.057989155,"data":"   \"max_abs_dloss\": 0.0,\n"}
+,{"stream_name":"stdout","time":643.057991617,"data":"   \"ms_per_step\": [\n"}
+,{"stream_name":"stdout","time":643.05799392,"data":"    259.62,\n"}
+,{"stream_name":"stdout","time":643.057996082,"data":"    257.82\n"}
+,{"stream_name":"stdout","time":643.057998297,"data":"   ]\n"}
+,{"stream_name":"stdout","time":643.058000539,"data":"  },\n"}
+,{"stream_name":"stdout","time":643.058002745,"data":"  \"corrupt_batch\": {\n"}
+,{"stream_name":"stdout","time":643.05800498,"data":"   \"cross_process_equal\": true,\n"}
+,{"stream_name":"stdout","time":643.058007274,"data":"   \"in_process_equal\": true,\n"}
+,{"stream_name":"stdout","time":643.05800954,"data":"   \"max_abs_dloss\": 0.0,\n"}
+,{"stream_name":"stdout","time":643.058011747,"data":"   \"ms_per_step\": [\n"}
+,{"stream_name":"stdout","time":643.058013934,"data":"    268.41,\n"}
+,{"stream_name":"stdout","time":643.058023625,"data":"    268.79\n"}
+,{"stream_name":"stdout","time":643.05802606,"data":"   ]\n"}
+,{"stream_name":"stdout","time":643.058028219,"data":"  }\n"}
+,{"stream_name":"stdout","time":643.058030379,"data":" },\n"}
+,{"stream_name":"stdout","time":643.05803252,"data":" \"probation_inert\": [],\n"}
+,{"stream_name":"stdout","time":643.058034834,"data":" \"PASS\": true\n"}
+,{"stream_name":"stdout","time":643.058037094,"data":"}\n"}
+,{"stream_name":"stdout","time":643.05803924,"data":"XPROC GATE PASS\n"}
+,{"stream_name":"stdout","time":643.244299569,"data":"14 jobs on 2 GPU(s)\n"}
+,{"stream_name":"stdout","time":3871.997928268,"data":"[gpu0] M2x3_s1: exit 0, 3229 s\n"}
+,{"stream_name":"stdout","time":3955.199207202,"data":"[gpu1] M2x3_s2: exit 0, 3312 s\n"}
+,{"stream_name":"stdout","time":7098.068131912,"data":"[gpu0] M2x3_s3: exit 0, 3226 s\n"}
+,{"stream_name":"stdout","time":7270.329720862,"data":"[gpu1] M2x3_s4: exit 0, 3315 s\n"}
+,{"stream_name":"stdout","time":10324.324663829,"data":"[gpu0] M2x3_s5: exit 0, 3226 s\n"}
+,{"stream_name":"stdout","time":10581.354434365,"data":"[gpu1] M2x3_s6: exit 0, 3311 s\n"}
+,{"stream_name":"stdout","time":10881.012897867,"data":"[gpu1] ECHO_s1: exit 0, 300 s\n"}
+,{"stream_name":"stdout","time":11179.759724546,"data":"[gpu1] ECHO_s2: exit 0, 299 s\n"}
+,{"stream_name":"stdout","time":11479.215037896,"data":"[gpu1] ECHO_s3: exit 0, 299 s\n"}
+,{"stream_name":"stdout","time":11778.393565829,"data":"[gpu1] ECHO_s4: exit 0, 299 s\n"}
+,{"stream_name":"stdout","time":12077.658924241,"data":"[gpu1] ECHO_s5: exit 0, 299 s\n"}
+,{"stream_name":"stdout","time":12377.08061032,"data":"[gpu1] ECHO_s6: exit 0, 299 s\n"}
+,{"stream_name":"stdout","time":12676.056308283,"data":"[gpu1] ECHO_s7: exit 0, 299 s\n"}
+,{"stream_name":"stdout","time":13557.329650522,"data":"[gpu0] M2x3_s7: exit 0, 3233 s\n"}
+,{"stream_name":"stdout","time":13557.577719705,"data":"DONE\n"}
+,{"stream_name":"stderr","time":13559.723045846,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":13559.723080127,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":13559.963422491,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":13559.963459687,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":13560.85676974,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":13561.806202293,"data":"[NbConvertApp] Writing 294874 bytes to __results__.html\n"}
+]

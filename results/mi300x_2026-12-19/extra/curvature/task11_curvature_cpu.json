@@ -1,0 +1,61 @@
+{
+  "task": 11,
+  "tier": "cpu",
+  "device": "cuda",
+  "quadratic": {
+    "claim": "hvp == A v, and eigsh recovers top-k of a known quadratic to 1e-4 (Task 11 DoD)",
+    "dim": 400,
+    "k": 3,
+    "hvp_rel_err": 1.1232501816170986e-07,
+    "eigval_rel_err": 2.1782687333459782e-08,
+    "max_ritz_residual": 1.0692735153147338e-07,
+    "symmetry_worst_rel": 1.006497561140275e-06,
+    "n_matvec": 118,
+    "eigvals": [
+      28.052229139146945,
+      27.512832381865703,
+      27.170898433143712
+    ],
+    "eigvals_reference": [
+      28.052228808616306,
+      27.51283250168656,
+      27.170898365807865
+    ],
+    "tolerance": 0.0001,
+    "passed": true
+  },
+  "preconditioner": {
+    "claim": "top-k of D^-1/2 A D^-1/2 is correct AND equals spec(D^-1 A) (the sandwich claim)",
+    "dim": 200,
+    "k": 3,
+    "eigval_rel_err": 4.9460533769317114e-08,
+    "sandwich_vs_dinv_a_rel_err": 4.946053768396099e-08,
+    "n_matvec": 80,
+    "eigvals": [
+      10.307392979788881,
+      10.090564392495398,
+      9.982990935867278
+    ],
+    "tolerance": 0.0001,
+    "passed": true
+  },
+  "asymmetry_guard": {
+    "claim": "a non-symmetric (batch-drifting) operator is REFUSED, not silently solved",
+    "dim": 300,
+    "guard_fired": true,
+    "error": "H~ is not symmetric (worst <u,Aw> vs <w,Au> mismatch 6",
+    "passed": true
+  },
+  "vbar": {
+    "claim": "debiased EMA is exact on a constant v; lag=1 + freeze() excludes the flagged step; state_dict round-trips",
+    "debias_max_abs_err": 0.0,
+    "undebiased_value_after_5_folds": 0.3430696427822113,
+    "undebiased_expected": 7.0,
+    "lag_last_folded_step": 2,
+    "lag_last_folded_step_expected": 2,
+    "lag_n_folds": 3,
+    "state_dict_round_trip": true,
+    "passed": true
+  },
+  "generated_utc": "2026-12-20T00:08:57.715481+00:00"
+}

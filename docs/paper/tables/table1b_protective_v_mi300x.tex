@@ -1,0 +1,18 @@
+% source: results/mi300x_2026-12-19/prereg_v3/s{1..7}_inj{1000,1800}/*_core.json
+% source: results/mi300x_2026-12-19/extra/paired_shrink*/paired_shrink.json
+% built by research/analysis/figures.py; do not edit by hand
+\begin{table}[t]
+\centering
+\caption{Protective v, MI300X, c = 30. damage = val(arm) $-$ val(B$^*$) at step 1999, nats; mean $\pm$ SD (seeds). Paired Shrink: seeds 1 to 3 only (seed 7 ran one spike step before the box ended).}
+\label{tab:protective-v-mi300x}
+\begin{tabular}{lrr}
+\toprule
+Arm & spike at 1000 & spike at 1800 \\
+\midrule
+no repair & 0.0213 $\pm$ 0.0025 (7) & 0.0234 $\pm$ 0.0068 (7) \\
+undo v & 0.1928 $\pm$ 0.0256 (7) & 0.7026 $\pm$ 0.0809 (7) \\
+Paired Shrink & 0.0072 $\pm$ 0.0048 (3) & 0.0066 $\pm$ 0.0024 (3) \\
+undo m+v & 0.0007 $\pm$ 0.0028 (7) & -0.0000 $\pm$ 0.0023 (7) \\
+\bottomrule
+\end{tabular}
+\end{table}

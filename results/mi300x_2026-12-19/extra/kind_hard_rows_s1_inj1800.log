@@ -1,0 +1,23 @@
+GPU: AMD Instinct MI300X VF
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] B0: val@end=2.8390561866760256 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] B*: val@end=2.8407933139801025 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] Bg: val@end=2.854242973327637 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] Bs: val@end=2.847787199020386 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] Bskipstep_det: val@end=2.845554094314575 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] Brollback: val@end=2.84283483505249 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] Brollback_k: val@end=2.848137788772583 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] Bskipstep: val@end=2.839264259338379 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] Bvreset: val@end=4.277477111816406 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] Bspam: val@end=2.8443281173706056 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] Bspam_clip: val@end=2.8392888259887696 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] Bspam_reset: val@end=2.844055595397949 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] Bzclip: val@end=2.8390561866760256 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] Badagc: val@end=2.854007987976074 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] RML@3: val@end=2.8391699028015136 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] RML-cool@3: val@end=2.8393829822540284 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] RML-sel@3: val@end=2.839373435974121 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] RML2: val@end=2.8475332355499265 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] RML2@win: val@end=2.8390494918823244 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] CWB@3: val@end=2.8441068077087404 survival=1
+[hard_rows_w1_inj1800_seed1_b0.9-0.95_repair] RML-w@3: val@end=2.839734811782837 survival=1
+/shared-docker/oa/ckpt/extra/kind_hard_rows_s1_inj1800/hard_rows_w1_inj1800_seed1_b0.9-0.95_repair.json
