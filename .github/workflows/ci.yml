@@ -49,8 +49,17 @@ jobs:
           python -m pip install -U pip
           # scipy and statsmodels (pins from research/requirements.txt and requirements-dev.txt) for
           # analysis/stats.py's tests; statsmodels brings pandas
-          pip install pytest pytest-cov numpy pyyaml==6.0.1 safetensors==0.7.0 scipy==1.16.3 statsmodels==0.14.6
+          pip install pytest pytest-cov numpy pyyaml==6.0.1 safetensors==0.7.0 scipy==1.16.3 statsmodels==0.14.6 matplotlib==3.10.0
           pip install torch --index-url https://download.pytorch.org/whl/cpu
 
       - name: Run tests
         run: pytest research/tests/ -v --cov=research --cov-report=term-missing
+
+      # Paper figures and tables from committed results (research/analysis/figures.py); download the artifact,
+      # then commit docs/paper/figures and docs/paper/tables. No GPU.
+      - name: Build paper figures
+        run: python -m research.analysis.figures --out paper_out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper-figures
+          path: paper_out
