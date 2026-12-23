@@ -361,6 +361,29 @@ def test_repair_battery_times_detector_arms_at_the_rml_lag(monkeypatch):
     assert not {"CWB@3", "RML-w@3"} & set(br)  # the A5 arms are opt-in
     br = mve.repair_battery(cfg, recipe, "unused", {"meta": {}}, lag=3, cwb_arms=True)
     assert all(br[n].pre_step is not None and br[n].pre_opt_step is not None for n in ("CWB@3", "RML-w@3"))
+    assert not {"C3-undo@3", "Bclamp@3"} & set(br)  # the C3 arms are opt-in too
+    c3 = {"vbar": {}, "null": [], "d": 4}  # d = width + lag
+    br = mve.repair_battery(cfg, recipe, "unused", {"meta": {}, "c3": c3}, lag=3)
+    assert br["C3-undo@3"].pre_opt_step is not None and br["Bclamp@3"].pre_step is not None
+    with pytest.raises(SystemExit, match="d=4"):  # a null primed for another lag spans the wrong number of steps
+        mve.repair_battery(cfg, recipe, "unused", {"meta": {}, "c3": c3}, lag=5)
+
+
+def test_c3_null_steps_and_file_round_trip(tmp_path):
+    import torch
+
+    from research.autopsy import mve
+
+    assert mve.c3_null_steps(1000) == [979, 959, 939, 919, 899, 879]  # capture.py: 6 normals, 20 apart, gap 20
+    assert mve.c3_null_steps(21) == [10, 9, 8, 7, 6, 5]
+    named = lambda x: {"a.weight": torch.full((2, 3), x), "b": torch.full((4,), x)}  # noqa: E731
+    c3 = {"vbar": named(1.0), "null": [{"v": named(2.0 + i), "vbar": named(3.0 + i)} for i in range(3)], "d": 4}
+    mve.save_c3(c3, str(tmp_path / "x.safetensors"))
+    back = mve.load_c3(str(tmp_path / "x.safetensors"))
+    assert back["d"] == 4 and len(back["null"]) == 3
+    pairs = [(row[k][n], back["null"][i][k][n]) for i, row in enumerate(c3["null"]) for k in row for n in row[k]]
+    assert len(pairs) == 12 and all(torch.equal(a, b) for a, b in pairs)
+    assert all(torch.equal(back["vbar"][n], c3["vbar"][n]) for n in named(0))
 
 
 def test_repair_battery_runs_brollback_k_at_matched_horizons_and_resumes(tmp_path, monkeypatch):
@@ -369,6 +392,8 @@ def test_repair_battery_runs_brollback_k_at_matched_horizons_and_resumes(tmp_pat
 
     from research.autopsy import mve
     from research.baselines.rollback import ROLLBACK_K as K
+    from research.localizer import poison
+    from research.repair import operator
 
     monkeypatch.setenv("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     for split in ("train", "val"):
@@ -392,7 +417,30 @@ def test_repair_battery_runs_brollback_k_at_matched_horizons_and_resumes(tmp_pat
     out = tmp_path / "out"
     argv = ["--config", str(tmp_path / "cfg.yaml"), "--kind", "corrupt_batch", "--inject-step", str(inj)]
     argv += ["--battery", "repair", "--lag", str(lag), "--horizons", "4"]
-    argv += ["--data-dir", str(tmp_path), "--out", str(out), "--skip-preflight", "--cwb"]
+    argv += ["--data-dir", str(tmp_path), "--out", str(out), "--skip-preflight", "--cwb", "--c3"]
+
+    # --c3: the real localizer runs; if this tiny model drifts too little to select, take its top-scoring group,
+    # so the arm always has something to edit. `undone` records which tensors' moments the undo really changed.
+    real_localize, real_apply, undone = poison.localize, operator.apply, []
+
+    def localize(**kw):
+        loc = real_localize(**kw)
+        loc["selected"] = loc["selected"] or [max(loc["groups"], key=lambda g: loc["groups"][g]["score"])]
+        return loc
+
+    def apply(model, opt, loc, mode, **kw):
+        def moments(k):
+            return {n: opt.state[p][k].clone() for n, p in model.named_parameters()}
+
+        before = {k: moments(k) for k in ("exp_avg", "exp_avg_sq")}
+        edited = real_apply(model, opt, loc, mode, **kw)
+        if mode == "undo":
+            changed = [{n for n, t in moments(k).items() if not torch.equal(t, before[k][n])} for k in before]
+            undone.append(({loc["groups"][g]["tensor"] for g in loc["selected"]}, *changed))
+        return edited
+
+    monkeypatch.setattr(poison, "localize", localize)
+    monkeypatch.setattr(operator, "apply", apply)
 
     mve.main(argv)
     path = next(out.glob("*.json"))
@@ -406,12 +454,22 @@ def test_repair_battery_runs_brollback_k_at_matched_horizons_and_resumes(tmp_pat
     assert len(want) == 2 and all(set(br[n]["val"]) == want for n in ("B*", "Brollback", "Brollback_k"))
     assert all("verdicts" in br[n]["metrics"] for n in ("RML2", "RML2@win"))  # RML-2 ran and its log is in the JSON
     assert all(br[n]["metrics"]["a_norm"] > 0 for n in ("CWB@1", "RML-w@1"))  # --cwb: both A5 arms committed
+    c3 = br["C3-undo@1"]["metrics"]  # --c3: the localizer ran on live v and the operator edited its selection
+    assert c3["tau_d"] > 0 and c3["selected"] and c3["edited"] > 0
+    ((want, m_changed, v_changed),) = undone  # it fired once, on both moments of the selected tensors only
+    assert want and m_changed == want and v_changed == want
+    assert 0 <= br["Bclamp@1"]["metrics"]["clamped_frac"] <= 1
 
     kept = br.pop("Brollback_k")
     path.write_text(json.dumps(res))
     mve.main(argv)  # resume: the rollback snapshot comes back from its own file
     assert json.loads(path.read_text())["branches"]["Brollback_k"]["val"] == kept["val"]
 
+    c3_file = next(out.glob("*.c3.safetensors"))
+    c3_file.rename(tmp_path / "c3.bak")
+    with pytest.raises(SystemExit, match="--c3 arms"):
+        mve.main(argv)
+    (tmp_path / "c3.bak").rename(c3_file)
     next(out.glob("*.rollback.safetensors")).unlink()
     with pytest.raises(SystemExit, match="Brollback_k"):
         mve.main(argv)
