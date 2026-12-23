@@ -30,7 +30,8 @@ from research.localizer import isochron
 
 # PolyPythias (2503.09543 section 3) see loss spikes only in 410M seeds 3 and 4; the steps are in its App. A, Fig. 5,
 # which was not read, so they stay None and `locate` finds them from the checkpoints. OPEN-1B: PLAN_V8 section 6
-# and 8.2 (2609.17380, Table 7): two batches tripped its skip rule; DCP shards, not opened yet (G8 on the GPU host).
+# and 8.2 (2609.17380, Table 7): two batches tripped its skip rule; DCP shards, read by load_open1b (tested on a toy
+# DCP save only; the real files were never opened).
 CATALOG = {
     "pythia-410m-seed3": {"hf": "EleutherAI/pythia-410m-seed3", "spike_steps": None},
     "pythia-410m-seed4": {"hf": "EleutherAI/pythia-410m-seed4", "spike_steps": None},
@@ -41,7 +42,9 @@ REVISIONS = (0, *(2**i for i in range(10)), *range(1000, 143_001, 1000))
 # ponytail: Pythia-410M's settings as the Pythia paper gives them [UNV for PolyPythias: read each run's NeoX config
 # before a GPU run]. One param group, so wd also hits biases and norms; split the groups if the config does.
 PYTHIA_410M = {"lr": 3e-4, "betas": (0.9, 0.95), "eps": 1e-8, "wd": 0.01, "clip": 1.0}
-OPEN_1B = {"lr": None, "betas": (0.9, 0.95), "eps": 1e-8, "wd": 0.1, "clip": None}  # lr not read yet; skip at norm 5
+# OPEN-1B: model card + open-transformers configs/train/1b_repop_v2.yaml (read 23 Dec 2026): peak 4.5e-4, warmup 667,
+# cosine to 10% over 400B tokens; skips 5 steps when the grad norm passes 5 (from step 1000).
+OPEN_1B = {"lr": 4.5e-4, "betas": (0.9, 0.95), "eps": 1e-8, "wd": 0.1, "clip": 1.0}
 ARMS, GATE = ("none", "v_wipe", "paired_shrink", "clean_both"), 5  # GATE: steps of the two noop forks
 
 
@@ -50,6 +53,29 @@ def load_hf(repo, step, dtype=torch.float32):
     from transformers import AutoModelForCausalLM
 
     return AutoModelForCausalLM.from_pretrained(repo, revision=f"step{step}", torch_dtype=dtype)
+
+
+def load_open1b(path, names, model_key="model", optim_key="optim"):
+    """One OPEN-1B checkpoint (a DCP folder: .metadata + .distcp shards) -> {"w", "m", "v", "adam_step"}, by name.
+
+    Its moments are keyed by position (open-transformers docs/audit-replay-usage.md), so `names` is the model's
+    parameter names in the optimizer's order. model_key and optim_key are [UNV]: list the top-level keys on the host.
+    """
+    import tempfile
+
+    from torch.distributed.checkpoint.format_utils import dcp_to_torch_save
+
+    with tempfile.TemporaryDirectory() as d:  # ponytail: loads the whole checkpoint into RAM (about 12 GB at 1B)
+        dcp_to_torch_save(path, f"{d}/sd.pt")
+        sd = torch.load(f"{d}/sd.pt", weights_only=True)
+    state = {str(k): s for k, s in sd[optim_key]["state"].items()}
+    ids = [str(i) for g in sd[optim_key]["param_groups"] for i in g["params"]]
+    if len(ids) != len(names):
+        raise ValueError(f"{len(names)} names for {len(ids)} optimizer params")
+    snap = {"w": {n: sd[model_key][n].float() for n in names}, "adam_step": int(state[ids[0]]["step"])}
+    for k, slot in (("m", "exp_avg"), ("v", "exp_avg_sq")):
+        snap[k] = {n: state[i][slot].float() for n, i in zip(names, ids)}
+    return snap
 
 
 def bracket(step, revisions=REVISIONS):
