@@ -28,6 +28,7 @@ def test_headline_numbers_match_the_reported_ones(out):
     assert "0.0209 $\\pm$" in t["table1a"]  # CUDA no repair, spike at 1000
     assert "0.0006 $\\pm$" in t["table1a"]  # CUDA undo m+v
     assert "0.1928 $\\pm$" in t["table1b"]  # MI300X undo v, prereg-v3 Effects table 0.19278
+    assert "(4)" not in t["table1b"]  # MI300X Paired Shrink: only seeds with both spike steps (seed 7 has one)
     assert "0.01755" in t["table2"] and "0.00934" in t["table2"]  # MLP main effect, outside residual
     assert "Verdict: holds" in t["table4"]
 

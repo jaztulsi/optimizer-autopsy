@@ -89,9 +89,10 @@ def mi300x() -> dict:
     inst = {}
     for f in sorted(glob.glob(str(ROOT / MI_PAIRED))):
         inst |= json.load(open(f))["instances"]
+    # seeds that ran both spike steps; seed 7 ran step 1000 only before the box ended, so it is no full seed
+    both = set.intersection(*({k.split("_")[0] for k in inst if k.endswith(f"_inj{s}")} for s in STEPS))
     for step in STEPS:
-        keys = sorted(k for k in inst if k.endswith(f"_inj{step}"))
-        out["Paired Shrink", step] = [inst[k]["Px30|paired"]["damage"]["1999"] for k in keys]
+        out["Paired Shrink", step] = [inst[f"{s}_inj{step}"]["Px30|paired"]["damage"]["1999"] for s in sorted(both)]
     return out
 
 
@@ -131,8 +132,8 @@ def fig1(cuda, mi, path):
     n = {s: len(mi["Paired Shrink", s]) for s in STEPS}
     ax.text(0.98, 0.98, f"Paired Shrink n = {n[1000]} / {n[1800]}", transform=ax.transAxes, ha="right", va="top",
             fontsize=6)
-    fig.axes[0].legend(fontsize=6, loc="upper left")
-    fig.subplots_adjust(bottom=0.15, wspace=0.3)
+    fig.legend(*fig.axes[0].get_legend_handles_labels(), loc="upper center", ncol=4, fontsize=7, frameon=False)
+    fig.subplots_adjust(bottom=0.15, top=0.8, wspace=0.3)
     _save(fig, path, [f"{CUDA_11M}/A2_inj*_s*/", f"{MI_V3}/s*_inj*/", MI_PAIRED])
 
 
@@ -161,15 +162,17 @@ def fig2(m, path):
     ax = fig.add_subplot(1, 2, 2)
     parts = [("MLP", eff["shapley_mlp"]), ("QKV", eff["shapley_qkv"]), ("LN", eff["shapley_ln"]),
              ("outside (wte, wpe, c_proj)", eff["outside"])]
-    total = sum(p[1]["mean"] for p in parts)
+    total, groups = sum(p[1]["mean"] for p in parts), eff["total"]["mean"]
     for i, (name, e) in enumerate(parts):
         lo, hi = e["ci95"]
         ax.barh(i, e["mean"], color=COLORS[i] if i < 3 else "0.6", xerr=[[e["mean"] - lo], [hi - e["mean"]]],
                 capsize=2)
-        ax.text(hi, i, f" {100 * e['mean'] / total:.1f}%", va="center", fontsize=6)
+        share = f"{100 * e['mean'] / groups:.1f}% of groups, " if i < 3 else ""
+        ax.text(hi, i, f" {share}{100 * e['mean'] / total:.1f}% of all", va="center", fontsize=6)
     ax.set_yticks(range(len(parts)), [p[0] for p in parts], fontsize=7)
     ax.invert_yaxis()
-    ax.set_xlabel("Shapley share (nats); % of all damage U_mv removes")
+    ax.set_xlim(0, 0.032)
+    ax.set_xlabel("Shapley share (nats); all = all damage U_mv removes")
     ax.set_title("Shapley shares", fontsize=9)
     fig.subplots_adjust(bottom=0.3, wspace=0.6)
     _save(fig, path, [f"{M2X3}/ (scored by research/autopsy/analyze_module2x3.py)"])
@@ -219,7 +222,7 @@ def tables(cuda, a1, mi, m, out: Path):
          f"Protective v, CUDA (Kaggle T4), c = 30. {note}.", "tab:protective-v-cuda", head,
          [[a[0]] + [_ms(cuda[a[0], s]) for s in STEPS] for a in ARMS])
     _tex(out / "table1b_protective_v_mi300x.tex", [f"{MI_V3}/s{{1..7}}_inj{{1000,1800}}/*_core.json", MI_PAIRED],
-         f"Protective v, MI300X, c = 30. {note}. Paired Shrink ran on fewer seeds.", "tab:protective-v-mi300x", head,
+         f"Protective v, MI300X, c = 30. {note}. Paired Shrink: seeds 1 to 3 (the box ended before seeds 4 to 7 finished both steps).", "tab:protective-v-mi300x", head,
          [[a[0]] + [_ms(mi[a[0], s]) for s in STEPS] for a in ARMS])
     eff = m["factorial"]["effects"]
 
