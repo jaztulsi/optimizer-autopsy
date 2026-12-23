@@ -121,3 +121,38 @@ def test_load_open1b_reads_a_dcp_checkpoint_by_position(tmp_path):
         assert torch.equal(snap["v"][n], opt.state[p]["exp_avg_sq"])
     with pytest.raises(ValueError):
         ns.load_open1b(str(tmp_path), names[:-1])
+
+
+def test_open1b_checkpoints_bracket_both_spikes():
+    from research.gpu import open1b_run
+
+    assert open1b_run.checkpoints(1782) == (1700, 1800) and open1b_run.checkpoints(43737) == (43700, 43800)
+    assert open1b_run.checkpoints(1800) == (1800, 1900)
+
+
+def test_open1b_run_spike_starts_from_the_released_state(tmp_path):
+    """A toy DCP 'release' at step 40: the audit must start from its w, m, v (not the replay) and run every arm."""
+    import types
+
+    import torch.distributed.checkpoint as dcp
+
+    from research.gpu import open1b_run
+    from research.harness.determinism import capture_rng_state
+
+    model = _gpt()
+    opt = ns.make_opt(model, HP)
+    ns.run(model, opt, _batch, 0, 40, HP, _loss, lambda s: HP["lr"])
+    weights = {n: p.detach() for n, p in ns._params(model)}
+    dcp.save({"model": weights, "optim": opt.state_dict()}, checkpoint_id=str(tmp_path / "step40"))
+    host = types.SimpleNamespace(model=lambda device: _gpt(), batch_fn=_batch, loss_fn=_loss, TOKENS_PER_STEP=1e6)
+    out = open1b_run.run_spike(host, SPIKE, str(tmp_path / "step{step}"), steps=6, k=20, every=10)
+    assert out["checkpoints"] == [40, 50] and out["skip"] == open1b_run.SKIP and out["gate_max_abs_delta"] == 0.0
+    assert set(out["arms"]) == {"B*", *ns.ARMS} and all(len(a["losses"]) == 6 for a in out["arms"].values())
+    assert all(math.isfinite(e) and e > 0 for e in out["replay_rel_err"].values()), out["replay_rel_err"]
+    released = ns.load_open1b(str(tmp_path / "step40"), list(weights))
+    released["rng_state"] = capture_rng_state()
+    fresh = _gpt()
+    want = ns.date_state(fresh, ns.make_opt(fresh, ns.OPEN_1B), released, _batch, _loss)
+    got = out["dates"]["released_s0"]  # excesses, not the dict: a NaN age never equals itself
+    assert (got["excess_m"], got["excess_v"]) == (want["excess_m"], want["excess_v"])
+    assert set(out["dates"]) == {"released_s0", "post", "clean"}

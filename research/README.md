@@ -21,7 +21,7 @@ All code lives under `research/`. The repo-root `index.html` is the GitHub Pages
 | `data/` | tokenize + shard the corpus (uint16 memmap; a batch is a pure function of the step) | ✅ |
 | `model/` | nanoGPT: proxy (≈ 11M params, ≈ 1.3M outside the tied token embedding) and 124M | ✅ proxy trains on the MI300X |
 | `experiments/` | `proxy/` and `llm124m/` configs; their drivers (`smoke.py`, `run.py`) are TODO stubs; use `autopsy.mve` | ◐ |
-| `gpu/` | `step_timer`, the cross-process gate `xproc_gate.py`, older evidence scripts; all run on the MI300X (this folder was `kaggle/` until 2026-11-01). `exea_prereg_v3.sh`: prereg-v3's runner for Exea Reserve, which the root `exea.md` calls; it can resume. `exea_rml.sh`: kill test part 1 and X4, not in `exea.md` until the go-ahead | ✅ ran on the MI300X; `exea_prereg_v3.sh` and `exea_rml.sh` not run |
+| `gpu/` | `step_timer`, the cross-process gate `xproc_gate.py`, older evidence scripts; all run on the MI300X (this folder was `kaggle/` until 2026-11-01). `exea_prereg_v3.sh`: prereg-v3's runner for Exea Reserve, which the root `exea.md` calls; it can resume. `exea_rml.sh`: kill test part 1 and X4, not in `exea.md` until the go-ahead. `open1b_run.py`: the OPEN-1B natural-spike audit (two skip-rule spikes, Isochron dates, four 300-step arms against B*; external validity), CPU-tested, not run | ✅ ran on the MI300X; `exea_prereg_v3.sh` and `exea_rml.sh` not run |
 | `tests/` | CPU tests, run in GitHub CI only | ✅ |
 
 ## Compute

@@ -193,18 +193,46 @@ def arm_state(name, post, clean):
 
 
 def audit(
-    model, batch_fn, s0, spike, *, hp=PYTHIA_410M, k=100, steps=300, skip=1, loss_fn=hf_loss, lr_at=None, eval_fn=None
+    model,
+    batch_fn,
+    s0,
+    spike,
+    *,
+    hp=PYTHIA_410M,
+    k=100,
+    steps=300,
+    skip=1,
+    loss_fn=hf_loss,
+    lr_at=None,
+    eval_fn=None,
+    init=None,
 ):
     """The whole audit on a model loaded at checkpoint s0 < spike. batch_fn(step) -> list of micro-batches, the run's
     own batches for that step. `skip`: how many steps the clean twin skips from `spike` on (OPEN-1B skipped 5).
+    `init`: a released state at s0 (load_open1b's dict); its w, m, v and step counter start the audit, and the K-step
+    replay is only scored against it (rel_err, on AdamW's bias-corrected moments; k=0 skips the replay).
     Returns dates, per-step losses of every arm and the extra loss summed over `steps` against B*."""
     lr_at = lr_at or (lambda s: hp["lr"])
     b1, b2 = hp["betas"]
-    m, v = replay_moments(model, [batch_fn(s) for s in range(s0 - k, s0)], b1, b2, loss_fn, hp["clip"])
-    opt = make_opt(model, hp)
-    install(model, opt, m, v, s0)
     out = {"s0": s0, "spike": spike, "skip": skip, "k": k, "true_age": skip - 1}  # age 0: right after the spike
-    states = {"rebuilt_s0": capture(model, opt, s0)}
+    if init:
+        with torch.no_grad():
+            for n, p in _params(model):
+                p.copy_(init["w"][n])
+    if k:
+        m, v = replay_moments(model, [batch_fn(s) for s in range(s0 - k, s0)], b1, b2, loss_fn, hp["clip"])
+    if init and k:
+        t = init["adam_step"]
+        out["replay_rel_err"] = {
+            "m": rel_err(m, {n: x / (1 - b1**t) for n, x in init["m"].items()}),
+            "v": rel_err(v, {n: x / (1 - b2**t) for n, x in init["v"].items()}),
+        }
+    opt = make_opt(model, hp)
+    if init:
+        install(model, opt, init["m"], init["v"], init["adam_step"])
+    else:
+        install(model, opt, m, v, s0)
+    states = {"released_s0" if init else "rebuilt_s0": capture(model, opt, s0)}
     run(model, opt, batch_fn, s0, spike - s0, hp, loss_fn, lr_at)
     pre, t1 = capture(model, opt, spike), spike + skip
     out["spike_loss_gradnorm"] = run(model, opt, batch_fn, spike, skip, hp, loss_fn, lr_at)
