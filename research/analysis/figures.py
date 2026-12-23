@@ -222,7 +222,8 @@ def tables(cuda, a1, mi, m, out: Path):
          f"Protective v, CUDA (Kaggle T4), c = 30. {note}.", "tab:protective-v-cuda", head,
          [[a[0]] + [_ms(cuda[a[0], s]) for s in STEPS] for a in ARMS])
     _tex(out / "table1b_protective_v_mi300x.tex", [f"{MI_V3}/s{{1..7}}_inj{{1000,1800}}/*_core.json", MI_PAIRED],
-         f"Protective v, MI300X, c = 30. {note}. Paired Shrink: seeds 1 to 3 (the box ended before seeds 4 to 7 finished both steps).", "tab:protective-v-mi300x", head,
+         f"Protective v, MI300X, c = 30. {note}. Paired Shrink: seeds 1 to 3 only "
+         "(seed 7 ran one spike step before the box ended).", "tab:protective-v-mi300x", head,
          [[a[0]] + [_ms(mi[a[0], s]) for s in STEPS] for a in ARMS])
     eff = m["factorial"]["effects"]
 
