@@ -1,21 +1,20 @@
 # Current state of record
 
-Last updated: 2026-12-23 07:30 UTC, by the Research session. Jasraj syncs from this file. Update it in the same
+Last updated: 2026-12-23 07:35 UTC, by the Research session. Jasraj syncs from this file. Update it in the same
 commit as any state change. `docs/VERIFY.md` lists the commands that check each line.
 
 ## main
 
-HEAD is `5d2d4f0`, the merge of PR #58 (C3 operator, kept as an appendix negative result; it ran at c = 1 only and
-is not rerun). Before it: #85 merged as `8df3f5a`, #84 as `247c067`, #86 as `15de5f0`. This file's own merge moves
-HEAD; check with `git log --oneline -1 origin/main`.
+HEAD is the merge of PR #87 (OPEN-1B run script; CPU tests only, not run). Before it: #58 merged as `5d2d4f0`
+(C3 operator, kept as an appendix negative result; it ran at c = 1 only and is not rerun), #85 as `8df3f5a`,
+#84 as `247c067`, #86 as `15de5f0`. Check with `git log --oneline -1 origin/main`.
 
 ## Open pull requests
 
 | PR | Title | State | Head |
 |---|---|---|---|
-| #87 | OPEN-1B run script (natural-spike audit) | open, CI green; not run, no box requested | this PR |
-| #59 | Paper draft v0 | open; renumbered (`1980042`); reviewer #2 pass 1 added; do not merge | `a3f99d2` |
-| #22 | Update contributors list (Eknoor, 2026-11-11) | open, kept for Jasraj (see below) | `c61d4cb` |
+| #59 | Paper draft v0 | open; renumbered (`1980042`); reviewer #2 pass 1 added; M1 fixed (`93d971b`); do not merge | `93d971b` |
+| #22 | Update contributors list (Eknoor, 2026-11-11) | open, stale; kept for Jasraj (see below) | `c61d4cb` |
 
 #59 is now 3 Setup, 4 Theory, 5 Experiments, 6 Discussion; the pass is `docs/paper/reviewer2_pass1.md`. #22: main's
 contributors list was rewritten since, but #22 names Solomon, Alexander Xu and Ishaan, who are not on main.
@@ -26,15 +25,15 @@ a pin breaks) and #23 (superseded by #85).
 ## Waiting on Jasraj
 
 1. The box (Avneh) and AMD credit. Jasraj handles both; no agent requests the box.
-2. #22: merge (after a rebase onto the new list), or close.
-3. Reviewer #2 pass 1 on #59: five major points (hardware claim, setup and statistics cover prereg-v3 only, stale
-   §5.3 status, intro omits Props 3 and 5 and Paired Shrink, P4b's margin) and eleven minor ones. Prose fixes are
-   Jasraj's.
-4. #87: merge or keep open until a box lands.
+2. #22: update (rebase onto the new list) or close.
+3. Reviewer #2 pass 1 on #59: five major points (hardware claim, fixed in `93d971b`; setup and statistics
+   cover prereg-v3 only, stale §5.3 status, intro omits Props 3 and 5 and Paired Shrink, P4b's margin) and
+   eleven minor ones. The other prose fixes are Jasraj's.
 
 ## Waiting on Research or Teacher
 
-1. Nothing assigned. #59 is not merged before Jasraj's prose answers the reviewer pass.
+1. Nothing assigned. #59 is not merged until the prose for Sections 4 and 5 is in and the reviewer #2 issues are
+   addressed (Jasraj, 2026-12-23). No other section of the draft is touched until Jasraj and the Teacher draft it.
 
 ## GPU and box
 
@@ -62,6 +61,6 @@ a pin breaks) and #23 (superseded by #85).
 
 1. Jasraj writes Sections 4 (Theory, Props 1 to 5 as framed in `docs/theory_results.md`) and 5 (Experiments) from
    the figures and tables, and answers reviewer #2 pass 1.
-2. If a box lands: #87's OPEN-1B audit (needs a host module: model class, the run's batches, tokens per step; all
-   [UNV]). GPU-hours unknown until a step is timed.
+2. If a box lands: the OPEN-1B audit (`research/gpu/open1b_run.py`, merged in #87; it needs a host module: model class,
+   the run's batches, tokens per step; all [UNV]). GPU-hours unknown until a step is timed.
 3. Reviewer #2 pass 2 on #59 after the prose.
