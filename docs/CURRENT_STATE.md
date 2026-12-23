@@ -1,40 +1,39 @@
 # Current state of record
 
-Last updated: 2026-12-23 06:57 UTC, by the Research session. Jasraj syncs from this file. Update it in the same
+Last updated: 2026-12-23 07:35 UTC, by the Research session. Jasraj syncs from this file. Update it in the same
 commit as any state change. `docs/VERIFY.md` lists the commands that check each line.
 
 ## main
 
-HEAD is the merge of PR #85 (paper figures and tables). Before it: #84 merged as `247c067`, #86 as `15de5f0`.
-This file's own merge moves HEAD; check with
-`git log --oneline -1 origin/main`.
+HEAD is the merge of PR #87 (OPEN-1B run script; CPU tests only, not run). Before it: #58 merged as `5d2d4f0`
+(C3 operator, kept as an appendix negative result; it ran at c = 1 only and is not rerun), #85 as `8df3f5a`,
+#84 as `247c067`, #86 as `15de5f0`. Check with `git log --oneline -1 origin/main`.
 
 ## Open pull requests
 
 | PR | Title | State | Head |
 |---|---|---|---|
-| #59 | Paper draft v0: intro, related work, method, setup | open; bib fixed; waits for reviewer #2 pass; do not merge | `75e19f5` |
-| #58 | C3 repair operator: selective reset / restore / clamp / undo | open | `60fcb8f` |
-| #23 | Add figures starter (dummy data) with Gate B figure | draft (superseded by #85) | `b7a256f` |
-| #22 | Update contributors list with additional details | open | `c61d4cb` |
-| #9 to #13 | Dependabot: torch, wandb, pyyaml, huggingface-hub, numpy | open, from 2026-08-19 | — |
+| #59 | Paper draft v0 | open; renumbered (`1980042`); reviewer #2 pass 1 added; M1 fixed (`93d971b`); do not merge | `93d971b` |
+| #22 | Update contributors list (Eknoor, 2026-11-11) | open, stale; kept for Jasraj (see below) | `c61d4cb` |
 
-The Dependabot PRs all edit `research/requirements.txt`. `preflight.check_env` asserts those exact pins and
-prereg-v3 was tagged with them, so none is safe to merge.
+#59 is now 3 Setup, 4 Theory, 5 Experiments, 6 Discussion; the pass is `docs/paper/reviewer2_pass1.md`. #22: main's
+contributors list was rewritten since, but #22 names Solomon, Alexander Xu and Ishaan, who are not on main.
+
+Closed on 2026-12-23 by Jasraj's decision: Dependabot #9 to #13 (pins are reproducibility-critical; reopen only if
+a pin breaks) and #23 (superseded by #85).
 
 ## Waiting on Jasraj
 
-1. The box (Avneh). Jasraj handles it; no agent requests it.
-2. Dependabot #9 to #13: close all five (recommended) or keep open.
-3. #58 (C3 operator, coordinate-level localization goes to the appendix): merge, keep open, or close.
-4. #22 and #23: close or keep. #23 is superseded by #85.
-5. Section numbering in #59: the draft has 3 Method and 4 Setup; the outline calls Theory 3 and Results 4. The
-   placeholders were added after Setup and not renumbered.
-6. Credit status (unknown to the agents).
+1. The box (Avneh) and AMD credit. Jasraj handles both; no agent requests the box.
+2. #22: update (rebase onto the new list) or close.
+3. Reviewer #2 pass 1 on #59: five major points (hardware claim, fixed in `93d971b`; setup and statistics
+   cover prereg-v3 only, stale §5.3 status, intro omits Props 3 and 5 and Paired Shrink, P4b's margin) and
+   eleven minor ones. The other prose fixes are Jasraj's.
 
 ## Waiting on Research or Teacher
 
-1. Reviewer #2 pass on #59 (Teacher assigns it). #59 is not merged before it.
+1. Nothing assigned. #59 is not merged until the prose for Sections 4 and 5 is in and the reviewer #2 issues are
+   addressed (Jasraj, 2026-12-23). No other section of the draft is touched until Jasraj and the Teacher draft it.
 
 ## GPU and box
 
@@ -55,10 +54,13 @@ prereg-v3 was tagged with them, so none is safe to merge.
 - Natural spikes: OPEN-1B first (#84 is the loader); PolyPythias deferred.
 - 124M Runner B: skipped for ICML, noted as a NeurIPS extension.
 - Paper prose is Jasraj's; agents build figures, tables and placeholders only.
+- MI300X Paired Shrink row: seed 7 excluded (one spike step before the box ended); the caption is right (Jasraj).
+- Section numbering in #59: 3 Setup, 4 Theory (Props 1 to 5), 5 Experiments, 6 Discussion (Jasraj).
 
 ## Next 3 priorities
 
-1. Reviewer #2 pass on #59, then Jasraj decides its merge.
-2. Jasraj writes Sections 3 (Theory, Props 1 to 5 as framed in `docs/theory_results.md`) and 4 (Results) from the
-   figures and tables.
-3. OPEN-1B run script on top of the #84 loader (Research), so it is ready if the box lands.
+1. Jasraj writes Sections 4 (Theory, Props 1 to 5 as framed in `docs/theory_results.md`) and 5 (Experiments) from
+   the figures and tables, and answers reviewer #2 pass 1.
+2. If a box lands: the OPEN-1B audit (`research/gpu/open1b_run.py`, merged in #87; it needs a host module: model class,
+   the run's batches, tokens per step; all [UNV]). GPU-hours unknown until a step is timed.
+3. Reviewer #2 pass 2 on #59 after the prose.
