@@ -1,19 +1,18 @@
 # Current state of record
 
-Last updated: 2026-12-23 06:50 UTC, by the Research session. Jasraj syncs from this file. Update it in the same
+Last updated: 2026-12-23 06:57 UTC, by the Research session. Jasraj syncs from this file. Update it in the same
 commit as any state change. `docs/VERIFY.md` lists the commands that check each line.
 
 ## main
 
-HEAD `45fcf54` (merge of PR #83, natural-spike audit). This file's own merge moves HEAD; check with
+HEAD is the merge of PR #85 (paper figures and tables). Before it: #84 merged as `247c067`, #86 as `15de5f0`.
+This file's own merge moves HEAD; check with
 `git log --oneline -1 origin/main`.
 
 ## Open pull requests
 
 | PR | Title | State | Head |
 |---|---|---|---|
-| #85 | Paper figures and tables from committed results (zero GPU) | open, CI running (seed-7 fix, legend fix) | `862384f` |
-| #84 | natural_spike: OPEN-1B DCP checkpoint loader (CPU test, no run) | open, CI green | `141b519` |
 | #59 | Paper draft v0: intro, related work, method, setup | open; bib fixed; waits for reviewer #2 pass; do not merge | `75e19f5` |
 | #58 | C3 repair operator: selective reset / restore / clamp / undo | open | `60fcb8f` |
 | #23 | Add figures starter (dummy data) with Gate B figure | draft (superseded by #85) | `b7a256f` |
@@ -36,8 +35,6 @@ prereg-v3 was tagged with them, so none is safe to merge.
 ## Waiting on Research or Teacher
 
 1. Reviewer #2 pass on #59 (Teacher assigns it). #59 is not merged before it.
-2. #85: after CI passes, download the `paper-figures` artifact and commit the PDFs and .tex files to
-   `docs/paper/figures/` and `docs/paper/tables/` on the same branch.
 
 ## GPU and box
 
@@ -61,7 +58,7 @@ prereg-v3 was tagged with them, so none is safe to merge.
 
 ## Next 3 priorities
 
-1. #85 green, then commit the generated figures and tables (Research).
-2. Reviewer #2 pass on #59, then Jasraj decides its merge.
-3. Jasraj writes Sections 3 (Theory, Props 1 to 5 as framed in `docs/theory_results.md`) and 4 (Results) from the
+1. Reviewer #2 pass on #59, then Jasraj decides its merge.
+2. Jasraj writes Sections 3 (Theory, Props 1 to 5 as framed in `docs/theory_results.md`) and 4 (Results) from the
    figures and tables.
+3. OPEN-1B run script on top of the #84 loader (Research), so it is ready if the box lands.

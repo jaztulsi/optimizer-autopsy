@@ -1,0 +1,17 @@
+% source: results/kaggle_11m_2026-12-21/kaggle_11m_results/A2_inj{1000,1800}_s{1..7}/*_repair.json
+% built by research/analysis/figures.py; do not edit by hand
+\begin{table}[t]
+\centering
+\caption{Protective v, CUDA (Kaggle T4), c = 30. damage = val(arm) $-$ val(B$^*$) at step 1999, nats; mean $\pm$ SD (seeds).}
+\label{tab:protective-v-cuda}
+\begin{tabular}{lrr}
+\toprule
+Arm & spike at 1000 & spike at 1800 \\
+\midrule
+no repair & 0.0209 $\pm$ 0.0015 (7) & 0.0217 $\pm$ 0.0039 (7) \\
+undo v & 0.1994 $\pm$ 0.0257 (7) & 0.7431 $\pm$ 0.0882 (7) \\
+Paired Shrink & 0.0054 $\pm$ 0.0039 (7) & 0.0049 $\pm$ 0.0022 (7) \\
+undo m+v & 0.0006 $\pm$ 0.0020 (7) & 0.0000 $\pm$ 0.0021 (7) \\
+\bottomrule
+\end{tabular}
+\end{table}

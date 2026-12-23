@@ -1,0 +1,25 @@
+% source: results/kaggle_module_2x3_2026-12-22/ (research/autopsy/analyze_module2x3.py)
+% built by research/analysis/figures.py; do not edit by hand
+\begin{table}[t]
+\centering
+\caption{Module-level 2$^3$ at s + 300, CUDA T4, 7 seeds. MLP$\times$LN passes the frozen rule (p = 0.031) but is 1.6\% of MLP and fails 0.05/7; read as not real.}
+\label{tab:factorial}
+\begin{tabular}{lrrrr}
+\toprule
+Effect & Mean (nats) & 95\% BCa CI & Sign-flip p & Real \\
+\midrule
+QKV & 0.00511 & [0.00360, 0.00657] & 0.0078 & yes \\
+MLP & 0.01755 & [0.01567, 0.01915] & 0.0078 & yes \\
+LN & 0.00178 & [0.00135, 0.00210] & 0.0078 & yes \\
+QKV$\times$MLP & 0.00068 & [-0.00044, 0.00188] & 0.1797 & no \\
+QKV$\times$LN & -0.00008 & [-0.00027, 0.00013] & 0.2578 & no \\
+MLP$\times$LN & -0.00029 & [-0.00060, -0.00008] & 0.0312 & no \\
+QKV$\times$MLP$\times$LN & 0.00018 & [-0.00007, 0.00078] & 0.2656 & no \\
+Shapley MLP & 0.01761 & [0.01579, 0.01914] & 0.0078 & yes \\
+Shapley QKV & 0.00517 & [0.00360, 0.00673] & 0.0078 & yes \\
+Shapley LN & 0.00185 & [0.00160, 0.00220] & 0.0078 & yes \\
+groups, Y(111) $-$ Y(000) & 0.02463 & [0.02377, 0.02547] & 0.0078 & yes \\
+outside (residual) & 0.00934 & [0.00677, 0.01127] & 0.0078 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
