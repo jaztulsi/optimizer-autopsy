@@ -12,7 +12,7 @@ HEAD `45fcf54` (merge of PR #83, natural-spike audit). This file's own merge mov
 
 | PR | Title | State | Head |
 |---|---|---|---|
-| #85 | Paper figures and tables from committed results (zero GPU) | open, CI running | `c9dab40` |
+| #85 | Paper figures and tables from committed results (zero GPU) | open, CI running (seed-7 fix, legend fix) | `862384f` |
 | #84 | natural_spike: OPEN-1B DCP checkpoint loader (CPU test, no run) | open, CI green | `141b519` |
 | #59 | Paper draft v0: intro, related work, method, setup | open; bib fixed; waits for reviewer #2 pass; do not merge | `75e19f5` |
 | #58 | C3 repair operator: selective reset / restore / clamp / undo | open | `60fcb8f` |
