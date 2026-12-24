@@ -1,6 +1,6 @@
 # Current state of record
 
-Last updated: 2026-12-23 07:35 UTC, by the Research session. Jasraj syncs from this file. Update it in the same
+Last updated: 2026-12-24 18:55 UTC, by the Research session. Jasraj syncs from this file. Update it in the same
 commit as any state change. `docs/VERIFY.md` lists the commands that check each line.
 
 ## main
@@ -15,6 +15,7 @@ HEAD is the merge of PR #87 (OPEN-1B run script; CPU tests only, not run). Befor
 |---|---|---|---|
 | #59 | Paper draft v0 | open; renumbered (`1980042`); reviewer #2 pass 1 added; M1 fixed (`93d971b`); do not merge | `93d971b` |
 | #22 | Update contributors list (Eknoor, 2026-11-11) | open, stale; kept for Jasraj (see below) | `c61d4cb` |
+| #88 | Tidy agent files out of the repo's top level | open; CI pending; waiting on Jasraj to merge | `ce178b8` |
 
 #59 is now 3 Setup, 4 Theory, 5 Experiments, 6 Discussion; the pass is `docs/paper/reviewer2_pass1.md`. #22: main's
 contributors list was rewritten since, but #22 names Solomon, Alexander Xu and Ishaan, who are not on main.
@@ -26,6 +27,7 @@ a pin breaks) and #23 (superseded by #85).
 
 1. The box (Avneh) and AMD credit. Jasraj handles both; no agent requests the box.
 2. #22: update (rebase onto the new list) or close.
+   Also #88 (agent files moved under `.claude/`): merge when CI is green.
 3. Reviewer #2 pass 1 on #59: five major points (hardware claim, fixed in `93d971b`; setup and statistics
    cover prereg-v3 only, stale §5.3 status, intro omits Props 3 and 5 and Paired Shrink, P4b's margin) and
    eleven minor ones. The other prose fixes are Jasraj's.
