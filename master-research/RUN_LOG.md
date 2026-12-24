@@ -64,7 +64,7 @@ The only local commands were git/gh, file operations, `date`, and the research s
 ## Merged skill
 - Installed `~/.claude/skills/master-research/SKILL.md` (frontmatter parsed; it appears in the skill list).
 - Sources in `master-research/sources/` (git-excluded).
-- See `SECURITY_REVIEW.md` and `MERGE_MAP.md`.
+- See `.claude/skill-source/master-research/` (SECURITY_REVIEW.md, MERGE_MAP.md).
 - The ARS hooks and scripts were **not** installed (they phone home and can send content to OpenAI).
 
 ## Failures and incidents

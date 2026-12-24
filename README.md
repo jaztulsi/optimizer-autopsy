@@ -181,11 +181,10 @@ Paper (P1)           --------------------  0 of 4 confirmatory claims with evide
 ```
 optimizer-autopsy/
 ├── PLAN_V8.md                Governing plan (read §0–§1 first)
-├── CLAUDE.md                 Guardrails + harness interfaces (binding for every session)
 ├── index.html, styles.css    GitHub Pages site
 ├── docs/                     SUMMARY (short + long), doc map, prereg_v2, p1_upgrades, catalog, improvement audit,
 │                             reference/ (V7, V6, BUILD_PLAN, context-ai), archive/
-├── master-research/          Research run: output/ (02–13), references.bib (verified only), RUN_LOG, merged skill
+├── master-research/          Research run: output/ (02–13), references.bib (verified only), RUN_LOG
 ├── research/                 All source (Python)
 │   ├── harness/              Determinism, preflight, secrets, (w,m,v) snapshots, trunk + fork runners, battery
 │   ├── model/                nanoGPT: proxy (11M) and 124M
@@ -239,7 +238,7 @@ CI test fails the build if a token literal reaches the tree.
 ## Contributing
 
 Work through PRs, under your own identity. CI (ruff, tests, gitleaks) must be green. Don't modify
-`research/harness/determinism.py` or `preflight.py` without flagging it first. See [`CLAUDE.md`](CLAUDE.md) and
+`research/harness/determinism.py` or `preflight.py` without flagging it first. See [`.claude/CLAUDE.md`](.claude/CLAUDE.md) and
 [`CONTRIBUTORS.md`](CONTRIBUTORS.md). Who does what, and each person's next steps, is in
 [`PLAN_V8.md`](PLAN_V8.md) §11.1.
 

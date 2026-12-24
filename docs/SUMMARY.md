@@ -309,6 +309,6 @@ of D, z = 30 to 30000). The blind step was untestable there. Details: [`theory_r
 | The frozen experiment, and its results | [`prereg_v2.md`](prereg_v2.md), [`prereg_v2_results.md`](prereg_v2_results.md) |
 | The ten new directions | [`p1_upgrades.md`](p1_upgrades.md) |
 | Invented algorithms and experiment families | [`EXPERIMENT_CATALOG.md`](EXPERIMENT_CATALOG.md) |
-| Harness interfaces and guardrails | [`CLAUDE.md`](../CLAUDE.md) |
+| Harness interfaces and guardrails | [`.claude/CLAUDE.md`](../.claude/CLAUDE.md) |
 | Code layout and module status | [`research/README.md`](../research/README.md) |
 | Evidence and verified citations | [`master-research/output/`](../master-research/output/), [`references.bib`](../master-research/references.bib) |

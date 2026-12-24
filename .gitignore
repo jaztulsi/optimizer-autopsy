@@ -18,3 +18,5 @@ service-account*.json
 *_token*.txt
 .claude-flow/
 .DS_Store
+.claude/proven-config.json
+.claude/.proven-config-version
