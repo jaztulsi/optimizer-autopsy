@@ -1,6 +1,6 @@
 """Repair operator (C3): edit Adam's moments on the localized groups only, leave the rest of the state alone.
 
-Input is PLAN_V8 §6.4's `Localization` (from `localizer.poison.localize`): each selected group names a
+Input is PLAN_V8 §6.4's `Localization` (from `localizer.score.localize`): each selected group names a
 tensor, optional rows [start, stop) along dim 0, and a channel ("m", "v" or "m+v"). Rows of the same
 tensor that several groups select are united first, so every coordinate is edited once (an overlap must
 not undo twice). `loc=None` means every tensor, all rows: the global baselines (Bvreset, Bvbar, band clamp)
@@ -24,7 +24,7 @@ edits a snapshot dict and returns a copy.
 from __future__ import annotations
 
 from research.autopsy.undo import CHANNELS as _UNDO_CHANNELS
-from research.localizer.poison import rows_slice, validate_localization
+from research.localizer.score import rows_slice, validate_localization
 
 MODES = ("reset", "restore", "clamp", "undo")
 CHANNELS = {**_UNDO_CHANNELS, "m+v": _UNDO_CHANNELS["mv"]}

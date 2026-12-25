@@ -263,7 +263,7 @@ def c3_arms(cfg, recipe, data_dir, c3, window, at, lag, extra):
     [0.5, 2] x vbar, the baseline the localizer must beat (PLAN_V8 §6.5). extra[name] gets what each did."""
     from research.autopsy import undo
     from research.harness.fork import Branch, compose
-    from research.localizer import curvature, pipeline, poison, snr
+    from research.localizer import curvature, pipeline, score, snr
     from research.repair import operator
 
     def localize(model, opt):
@@ -272,7 +272,7 @@ def c3_arms(cfg, recipe, data_dir, c3, window, at, lag, extra):
         v = {n: opt.state[p]["exp_avg_sq"] for n, p in model.named_parameters()}
         null = [{"v": flat(r["v"]), "vbar": flat(r["vbar"])} for r in c3["null"]]
         groups = pipeline.make_groups(lay, "tensor")
-        return poison.localize(v=flat(v), vbar=flat(c3["vbar"]), groups=groups, null=null, t=at)
+        return score.localize(v=flat(v), vbar=flat(c3["vbar"]), groups=groups, null=null, t=at)
 
     br = {}
     name = f"C3-undo@{lag}"

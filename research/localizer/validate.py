@@ -1,16 +1,6 @@
-"""Does the localizer separate spikes from normal steps, and does it agree with itself? (Weeks 5 and 7.)
+"""Does the localizer separate spikes from normal steps (AUC), and do its selections agree across seeds (Jaccard)?
 
-Inputs are `pipeline.summary_stats` rows, each with a `label` ("spike" or "normal") and a `seed`:
-
-  * `separation` -- for a statistic (psi_k, max_score, max_drift_ratio), the AUC of spikes vs
-    normal steps: the chance a random spike scores higher than a random normal step (Mann-Whitney,
-    ties count 1/2). 0.5 = no separation, 1.0 = perfect. Reported per seed and pooled.
-  * `selection_agreement` -- mean pairwise Jaccard overlap of the selected groups across spikes of
-    the same kind (e.g. all lr_bump spikes over seeds). High = the localizer points at the same
-    place each time the same kind of spike happens.
-
-Plain python + numpy, so it is tested without torch. Nothing here is a pass/fail gate: PLAN_V8 §7.2
-is where thresholds for claims are pre-registered, and this module only reports.
+Input rows are `pipeline.summary_stats` plus `label`, `seed` and `kind`. It only reports: no pass/fail gate here.
 """
 
 from __future__ import annotations
@@ -21,7 +11,7 @@ import numpy as np
 
 
 def auc(pos, neg) -> float | None:
-    """P(random pos > random neg) + 0.5 * P(tie). None if either side is empty."""
+    """P(random pos > random neg) + 0.5 P(tie); None if either side is empty."""
     p = np.asarray([x for x in pos if x is not None and np.isfinite(x)], dtype=np.float64)
     n = np.asarray([x for x in neg if x is not None and np.isfinite(x)], dtype=np.float64)
     if p.size == 0 or n.size == 0:
@@ -32,6 +22,7 @@ def auc(pos, neg) -> float | None:
 
 
 def jaccard(a, b) -> float:
+    """|a & b| / |a | b|; 1 for two empty sets."""
     a, b = set(a), set(b)
     if not a and not b:
         return 1.0
@@ -67,6 +58,7 @@ def selection_agreement(rows) -> dict:
 
 
 def report(rows, stats=("psi_k", "max_score", "max_drift_ratio")) -> dict:
+    """Separation for each statistic plus selection agreement."""
     return {
         "n_rows": len(rows),
         "separation": {s: separation(rows, s) for s in stats},

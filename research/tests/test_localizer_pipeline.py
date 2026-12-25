@@ -15,7 +15,7 @@ import pytest
 import torch
 
 from research.harness.snapshot import capture
-from research.localizer import curvature, pipeline, poison, stability
+from research.localizer import curvature, pipeline, score, stability
 from research.model.nanogpt import GPT, GPTConfig
 
 PLANT = "transformer.h.0.mlp.c_fc.weight"
@@ -66,7 +66,7 @@ def test_pipeline_finds_planted_v_inflation_curvature_path():
     loc = pipeline.localize_spike(
         model, opt, _plant(t0), t0_vbar, normals, probe_batch=probe, microbatches=micro, k=3, n_head=cfg.n_head
     )
-    poison.validate_localization(loc)
+    score.validate_localization(loc)
     assert loc["selected"] and loc["selected"][0] == PLANT
     assert loc["groups"][PLANT]["sign"] == 1  # v went up: over-preconditioned
     ev = loc["provenance"]["eigen"]
