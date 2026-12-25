@@ -64,10 +64,12 @@ def curvature_share(U, directions, groups) -> dict:
     return {gid: float(E[g.start : g.stop].sum()) for gid, g in groups.items()}
 
 
-def _quantile(values, q, name) -> float:
+def _quantile(values, q, name, min_n) -> float:
     a = np.asarray([x for x in values if np.isfinite(x)], dtype=np.float64)
     if a.size == 0:
         raise ValueError(f"no finite null values for {name}: calibration data is missing or empty")
+    if a.size < min_n:
+        raise ValueError(f"only {a.size} finite null values for {name} (need >= {min_n}); capture more normal steps")
     return float(np.quantile(a, q))
 
 
@@ -94,15 +96,15 @@ def null_thresholds(null, *, U=None, groups, q_p=0.95, q_s=0.5, q_d=0.95, min_st
             max_p.append(float(poison_ratios(U, row["v"], row["vbar"], eps).max()))
             ss.extend(as_np(row["dir_snr"]).tolist())
     out = {
-        "tau_d": _quantile(max_drift, q_d, "per-step max group drift"),
+        "tau_d": _quantile(max_drift, q_d, "per-step max group drift", min_steps),
         "q_d": q_d,
         "n_normal_steps": len(null),
         "family": "per-step max",
     }
     if U is not None:
         out.update(
-            tau_p=_quantile(max_p, q_p, "per-step max poison ratio p_i"),
-            tau_s=_quantile(ss, q_s, "directional SNR"),
+            tau_p=_quantile(max_p, q_p, "per-step max poison ratio p_i", min_steps),
+            tau_s=_quantile(ss, q_s, "directional SNR", min_steps),
             q_p=q_p,
             q_s=q_s,
             n_null_snr=len(ss),

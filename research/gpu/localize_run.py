@@ -1,6 +1,12 @@
 """Run the localizer on captured spikes and their leave-one-out normal steps; write one JSON each plus a report.
 
 GPU only (CLAUDE.md §1). `--manifest` keeps only qualifying spikes; `--resume` skips runs the saved report has.
+
+    python -m research.gpu.localize_run --run results/spikes/<run_id>
+    python -m research.gpu.localize_run --battery results/spikes --manifest <k2.json>
+    python -m research.gpu.localize_run --run ... --no-eig        # no-HVP localizer only
+
+Leave-one-out scoring of normal steps needs >= min_steps + 1 of them (4 at the default); capture keeps 6.
 """
 
 from __future__ import annotations

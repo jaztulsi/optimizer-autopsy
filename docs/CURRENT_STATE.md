@@ -1,11 +1,13 @@
 # Current state of record
 
-Last updated: 2026-12-24 18:55 UTC, by the Research session. Jasraj syncs from this file. Update it in the same
+Last updated: 2026-12-25 07:20 UTC, by the Research session. Jasraj syncs from this file. Update it in the same
 commit as any state change. `docs/VERIFY.md` lists the commands that check each line.
 
 ## main
 
-HEAD is the merge of PR #87 (OPEN-1B run script; CPU tests only, not run). Before it: #58 merged as `5d2d4f0`
+HEAD is the merge of PR #89 (Avyank's localizer cleanup: scoring moved from `localizer/poison.py` to `localizer/score.py`;
+`localize_run.py` gains `--manifest`, `--resume`, per-run failure tolerance and the 19 Dec reseeding fix; CPU tests
+only, not run on a GPU). Before it: #88 merged as `5903f2b`, #87 (OPEN-1B run script; CPU tests only, not run), #58 merged as `5d2d4f0`
 (C3 operator, kept as an appendix negative result; it ran at c = 1 only and is not rerun), #85 as `8df3f5a`,
 #84 as `247c067`, #86 as `15de5f0`. Check with `git log --oneline -1 origin/main`.
 
@@ -15,7 +17,6 @@ HEAD is the merge of PR #87 (OPEN-1B run script; CPU tests only, not run). Befor
 |---|---|---|---|
 | #59 | Paper draft v0 | open; renumbered (`1980042`); reviewer #2 pass 1 added; M1 fixed (`93d971b`); do not merge | `93d971b` |
 | #22 | Update contributors list (Eknoor, 2026-11-11) | open, stale; kept for Jasraj (see below) | `c61d4cb` |
-| #88 | Tidy agent files out of the repo's top level | open; CI pending; waiting on Jasraj to merge | `ce178b8` |
 
 #59 is now 3 Setup, 4 Theory, 5 Experiments, 6 Discussion; the pass is `docs/paper/reviewer2_pass1.md`. #22: main's
 contributors list was rewritten since, but #22 names Solomon, Alexander Xu and Ishaan, who are not on main.
@@ -27,7 +28,6 @@ a pin breaks) and #23 (superseded by #85).
 
 1. The box (Avneh) and AMD credit. Jasraj handles both; no agent requests the box.
 2. #22: update (rebase onto the new list) or close.
-   Also #88 (agent files moved under `.claude/`): merge when CI is green.
 3. Reviewer #2 pass 1 on #59: five major points (hardware claim, fixed in `93d971b`; setup and statistics
    cover prereg-v3 only, stale §5.3 status, intro omits Props 3 and 5 and Paired Shrink, P4b's margin) and
    eleven minor ones. The other prose fixes are Jasraj's.

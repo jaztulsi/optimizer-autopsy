@@ -80,8 +80,6 @@ def eigen_stability(
 
     A solve fails if it raises, does not converge, or has a Ritz residual above `max_residual`; the rest still run.
     """
-    from scipy.sparse.linalg import ArpackNoConvergence
-
     from research.localizer.curvature import top_k_htilde
 
     solves = []
@@ -92,7 +90,7 @@ def eigen_stability(
                 out = top_k_htilde(
                     model, batch, k=k, optimizer=optimizer, snapshot=snapshot, eps=eps, seed=int(seed), **solve_kw
                 )
-            except (MemoryError, RuntimeError, ArpackNoConvergence) as e:  # recorded: one bad solve can't hide the rest
+            except (MemoryError, RuntimeError) as e:  # ArpackNoConvergence is a RuntimeError; one bad solve is recorded
                 row["reason"] = f"{type(e).__name__}: {str(e)[:200]}"
                 solves.append(row)
                 continue
