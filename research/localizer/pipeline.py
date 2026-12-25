@@ -1,35 +1,17 @@
-"""The localizer end to end: snapshots in, PLAN_V8 §6.4 `Localization` out (Weeks 5-7).
+"""The localizer end to end for one spike: snapshots in, PLAN_V8 §6.4 `Localization` out (`localize_spike`).
 
-`localize_spike` is the whole pipeline for one spike:
-
-  1. restore the t0 snapshot (the one taken at the detected failure step) into a live model;
-  2. [curvature path] solve the top-k eigenpairs of H~ at t0 on ONE fixed probe batch, and check
-     the Ritz residuals -- a basis that did not converge is refused, not used;
-  3. [curvature path] directional SNR along that frozen basis, from per-microbatch gradients at t0;
-  4. for every matched normal step: restore it, and compute the same quantities along the SAME
-     frozen basis (that is what makes them a null for this basis);
-  5. `poison.localize` -> thresholds from the normal steps, p_i, psi_k, P, group scores, selection.
-
-With `use_eig=False` steps 2-3 are skipped and it is the no-HVP localizer (drift only), which needs
-no eigensolve at all.
-
-`microbatches(snapshot)` is a callable the caller supplies, so this file does not decide where data
-comes from; `trunk_microbatches` is the one the GPU driver uses. Torch is imported inside functions,
-so importing this module is cheap.
-
-This runs anywhere torch runs; research/gpu/localize_run.py is the driver that runs it on real
-captured spikes (GPU only, CLAUDE.md §1). research/tests/test_localizer_pipeline.py runs it on a
-tiny GPT on the CPU with a planted spike.
+The GPU driver is research/gpu/localize_run.py; research/tests/test_localizer_pipeline.py runs it on a tiny CPU GPT.
 """
 
 from __future__ import annotations
 
 import time
 
-from research.localizer import poison, snr
+from research.localizer import score, snr
 
 
-def make_groups(layout, how="tensor", n_head=None) -> dict:
+def make_groups(layout, how="tensor", n_head=None) -> dict[str, snr.Group]:
+    """Groups by tensor or by attention head, checked to tile the flat vector."""
     if how == "tensor":
         g = snr.groups_by_tensor(layout)
     elif how == "head":
@@ -43,13 +25,9 @@ def make_groups(layout, how="tensor", n_head=None) -> dict:
 
 
 def trunk_microbatches(cfg, data_dir, *, n_micro=4, device="cpu"):
-    """`microbatches(snapshot)` for real runs: the trunk's own batch for the last step the snapshot ran.
+    """`microbatches(snapshot)` for real runs: the clean trunk batch of the step that produced the snapshot.
 
-    A snapshot's `step` is the NEXT step to run, so the step that produced its state is `step - 1`.
-    get_batch is a pure function of the step, so this is the clean data that step read (an induced
-    corrupt_batch spike replaced it with corrupted data; the clean batch is the right one for asking
-    whether a direction carries real signal). The batch's rows are split into `n_micro` equal
-    chunks, because the proxy runs with grad_accum = 1 and the directional SNR needs >= 2 gradients.
+    That step is `snapshot["step"] - 1`. Its rows are split into `n_micro` chunks: the directional SNR needs >= 2.
     """
     from research.data.prepare import get_batch
 
@@ -95,12 +73,9 @@ def localize_spike(
     mem_budget_gb=6.0,
     t=None,
 ) -> dict:
-    """One spike -> a validated `Localization` (PLAN_V8 §6.4), with the eigensolve evidence attached.
+    """One spike -> a validated `Localization` with the eigensolve evidence; the model is left at the t0 weights.
 
-    `t0_snapshot` and each normal snapshot are harness.snapshot dicts; `vbar` and each normal's
-    v_bar are {param_name: tensor}: capture.py's debiased EMA of v (the same estimator as poison.VBarAccumulator
-    with lag 0), saved at the fork point for the spike and at each normal step. `normals` is a list of
-    (snapshot, vbar) pairs. `t` defaults to the t0 snapshot's step. The model is left holding the t0 weights.
+    `normals` is a list of (snapshot, v_bar) pairs, each v_bar {param_name: tensor}; `use_eig=False` is the no-HVP path.
     """
     import torch
 
@@ -152,11 +127,7 @@ def localize_spike(
     if use_eig:
         restore(model, optimizer, t0_snapshot)  # leave the model at t0, as documented
 
-    if torch.cuda.is_available():
-        torch.cuda.synchronize()
-    cost = time.perf_counter() - started
-
-    loc = poison.localize(
+    loc = score.localize(
         v=flat(t0_snapshot["v"]),
         vbar=flat(vbar),
         groups=grp,
@@ -169,8 +140,11 @@ def localize_spike(
         q_s=q_s,
         q_d=q_d,
         min_steps=min_steps,
-        cost_gpu_s=cost if torch.cuda.is_available() else 0.0,
     )
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+    cost = time.perf_counter() - started
+    loc["cost_gpu_s"] = cost if torch.cuda.is_available() else 0.0
     loc["provenance"].update(
         eigen=eigen,
         k=int(k) if use_eig else None,

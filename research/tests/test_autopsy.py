@@ -392,7 +392,7 @@ def test_repair_battery_runs_brollback_k_at_matched_horizons_and_resumes(tmp_pat
 
     from research.autopsy import mve
     from research.baselines.rollback import ROLLBACK_K as K
-    from research.localizer import poison
+    from research.localizer import score
     from research.repair import operator
 
     monkeypatch.setenv("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -421,7 +421,7 @@ def test_repair_battery_runs_brollback_k_at_matched_horizons_and_resumes(tmp_pat
 
     # --c3: the real localizer runs; if this tiny model drifts too little to select, take its top-scoring group,
     # so the arm always has something to edit. `undone` records which tensors' moments the undo really changed.
-    real_localize, real_apply, undone = poison.localize, operator.apply, []
+    real_localize, real_apply, undone = score.localize, operator.apply, []
 
     def localize(**kw):
         loc = real_localize(**kw)
@@ -439,7 +439,7 @@ def test_repair_battery_runs_brollback_k_at_matched_horizons_and_resumes(tmp_pat
             undone.append(({loc["groups"][g]["tensor"] for g in loc["selected"]}, *changed))
         return edited
 
-    monkeypatch.setattr(poison, "localize", localize)
+    monkeypatch.setattr(score, "localize", localize)
     monkeypatch.setattr(operator, "apply", apply)
 
     mve.main(argv)

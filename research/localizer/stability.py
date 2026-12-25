@@ -1,24 +1,6 @@
-"""Is the top-k eigenbasis of H~ stable? (Week 4: stress-test the Lanczos solve.)
+"""Is the top-k eigenbasis of H~ stable across solver start seeds (a solver problem) and probe batches (a model one)?
 
-A basis that changes when only the solver's random start vector changes is a solver problem. A
-basis that changes when only the probe batch changes is a property of the model: the localizer's
-"frozen eigenbasis" then depends on which batch was used, and that has to be reported.
-
-`eigen_stability` runs `curvature.top_k_htilde` once per (probe batch, start seed) pair. It never
-stops at the first failure: a solve that raises, does not converge, or comes back with large Ritz
-residuals is recorded with its reason and the rest still run. It then compares every pair of
-successful solves:
-
-  * subspace overlap  = ||U_a U_b^T||_F^2 / k, in [0, 1]. 1 means the same k-dimensional subspace
-    (individual eigenvectors may still rotate inside it when eigenvalues are close, which is why
-    the subspace is compared and not vector by vector);
-  * eigenvalue spread = max |lambda_a - lambda_b| / |lambda_b| over the k values.
-
-Split two ways: same batch / different seed (solver repeatability) and different batch (batch
-sensitivity). `dense_reference` checks a solve against a full `eigh` of the explicit matrix for a
-small model, as a second solver to compare with.
-
-The numpy parts (`subspace_overlap`, `summarize_pairs`) are tested without torch.
+Compares solves by subspace overlap ||Ua Ub^T||_F^2 / k and eigenvalue spread; `dense_reference` is a second solver.
 """
 
 from __future__ import annotations
@@ -31,7 +13,7 @@ from research.localizer.snr import as_np
 
 
 def subspace_overlap(Ua, Ub) -> float:
-    """||Ua Ub^T||_F^2 / k for two (k, dim) blocks with orthonormal rows. 1 = same subspace, ~k/dim = unrelated."""
+    """||Ua Ub^T||_F^2 / k for two (k, dim) blocks with orthonormal rows: 1 = same subspace, ~k/dim = unrelated."""
     a, b = as_np(Ua), as_np(Ub)
     if a.shape != b.shape:
         raise ValueError(f"shapes differ: {a.shape} vs {b.shape}")
@@ -40,16 +22,15 @@ def subspace_overlap(Ua, Ub) -> float:
 
 
 def eigval_spread(la, lb) -> float:
+    """max |la - lb| / |lb| over the k eigenvalues."""
     a, b = as_np(la), as_np(lb)
     return float(np.max(np.abs(a - b) / np.maximum(np.abs(b), 1e-30)))
 
 
 def summarize_pairs(solves) -> dict:
-    """Pairwise comparison of successful solves.
+    """Overlap and eigenvalue spread over every pair of ok solves, split into same-batch and cross-batch pairs.
 
-    `solves` is a list of dicts with keys `batch` (any label), `seed`, `ok`, and for ok ones
-    `eigvals` and `eigvecs`. Returns min/mean overlap and max eigenvalue spread, split into
-    same-batch pairs and cross-batch pairs (None where there are no pairs of that kind).
+    Each solve is {"batch", "seed", "ok"}, plus "eigvals" and "eigvecs" when ok.
     """
     good = [s for s in solves if s["ok"]]
     same, cross = [], []
@@ -97,10 +78,10 @@ def eigen_stability(
 ) -> dict:
     """Solve top-k of H~ for every (probe batch, start seed) pair and report how stable the answer is.
 
-    `probe_batches` is a list of (x, y) pairs; each is held fixed for every matvec of its own solve.
-    A solve counts as failed if it raises, if ARPACK did not converge, or if any relative Ritz
-    residual is above `max_residual`. Extra keyword arguments go to `top_k_htilde`.
+    A solve fails if it raises, does not converge, or has a Ritz residual above `max_residual`; the rest still run.
     """
+    from scipy.sparse.linalg import ArpackNoConvergence
+
     from research.localizer.curvature import top_k_htilde
 
     solves = []
@@ -111,7 +92,7 @@ def eigen_stability(
                 out = top_k_htilde(
                     model, batch, k=k, optimizer=optimizer, snapshot=snapshot, eps=eps, seed=int(seed), **solve_kw
                 )
-            except Exception as e:  # recorded, not raised: one bad solve must not hide the others
+            except (MemoryError, RuntimeError, ArpackNoConvergence) as e:  # recorded: one bad solve can't hide the rest
                 row["reason"] = f"{type(e).__name__}: {str(e)[:200]}"
                 solves.append(row)
                 continue
@@ -148,11 +129,7 @@ def eigen_stability(
 
 
 def dense_reference(op, k, *, max_dim=4000) -> dict:
-    """Top-k of H~ from a full `numpy.linalg.eigh` of the explicit matrix (small models only).
-
-    Builds H~ column by column from `op.matvec` (dim matvecs), symmetrizes it, and solves it
-    exactly. This is a second, independent solver to compare `top_k_htilde` against.
-    """
+    """Top-k of H~ from a full `eigh` of the explicit matrix (dim matvecs; small models only), a second solver."""
     import torch
 
     dim = op.dim
