@@ -59,7 +59,7 @@ jobs:
       # then commit docs/paper/figures and docs/paper/tables. No GPU.
       - name: Build paper figures
         run: python -m research.analysis.figures --out paper_out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: paper-figures
           path: paper_out
