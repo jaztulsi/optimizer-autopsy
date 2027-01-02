@@ -1,6 +1,6 @@
 # Current state of record
 
-Last updated: 2026-12-25 07:20 UTC, by the Research session. Jasraj syncs from this file. Update it in the same
+Last updated: 2027-01-02 07:21 UTC, by the OPEN-1B host coding session. Jasraj syncs from this file. Update it in the same
 commit as any state change. `docs/VERIFY.md` lists the commands that check each line.
 
 ## main
@@ -15,6 +15,7 @@ only, not run on a GPU). Before it: #88 merged as `5903f2b`, #87 (OPEN-1B run sc
 
 | PR | Title | State | Head |
 |---|---|---|---|
+| #93 | OPEN-1B host for open1b_run: model, exact batches, optimizer order | open; CI pending; CPU tests only, not run on a GPU; waiting on Jasraj to merge | `54d5d67` |
 | #59 | Paper draft v0 | open; renumbered (`1980042`); reviewer #2 pass 1 added; M1 fixed (`93d971b`); do not merge | `93d971b` |
 | #22 | Update contributors list (Eknoor, 2026-11-11) | open, stale; kept for Jasraj (see below) | `c61d4cb` |
 
@@ -31,6 +32,8 @@ a pin breaks) and #23 (superseded by #85).
 3. Reviewer #2 pass 1 on #59: five major points (hardware claim, fixed in `93d971b`; setup and statistics
    cover prereg-v3 only, stale §5.3 status, intro omits Props 3 and 5 and Paired Shrink, P4b's margin) and
    eleven minor ones. The other prose fixes are Jasraj's.
+4. #93 (OPEN-1B host): merge or not. It is not bitwise the run's own code (the kernels are in the closed `repop`
+   package); the batch hash check and the audit need the box; the audit as written is far over the 1.2 GPU-h cap.
 
 ## Waiting on Research or Teacher
 
