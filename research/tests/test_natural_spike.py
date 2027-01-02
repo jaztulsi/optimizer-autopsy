@@ -45,7 +45,7 @@ def test_revisions_bracket_locate_lr():
     assert ns.locate({1000: 2.0, 2000: 2.1, 3000: 3.5, 4000: 2.2}) == (2000, 3000)
     assert ns.pythia_lr(0) == 0 and ns.pythia_lr(1430) == pytest.approx(3e-4)
     assert ns.pythia_lr(143_000) == pytest.approx(3e-5)
-    assert ns.CATALOG["open-1b"]["spike_steps"] == (1782, 43737)
+    assert ns.CATALOG["open-1b"]["spike_steps"] == (1781, 43736)
 
 
 def test_replay_is_exact_when_the_weights_do_not_move():
@@ -126,7 +126,7 @@ def test_load_open1b_reads_a_dcp_checkpoint_by_position(tmp_path):
 def test_open1b_checkpoints_bracket_both_spikes():
     from research.gpu import open1b_run
 
-    assert open1b_run.checkpoints(1782) == (1700, 1800) and open1b_run.checkpoints(43737) == (43700, 43800)
+    assert open1b_run.checkpoints(1781) == (1700, 1800) and open1b_run.checkpoints(43736) == (43700, 43800)
     assert open1b_run.checkpoints(1800) == (1800, 1900)
 
 

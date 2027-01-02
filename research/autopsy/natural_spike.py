@@ -31,11 +31,13 @@ from research.localizer import isochron
 # PolyPythias (2503.09543 section 3) see loss spikes only in 410M seeds 3 and 4; the steps are in its App. A, Fig. 5,
 # which was not read, so they stay None and `locate` finds them from the checkpoints. OPEN-1B: PLAN_V8 section 6
 # and 8.2 (2609.17380, Table 7): two batches tripped its skip rule; DCP shards, read by load_open1b (tested on a toy
-# DCP save only; the real files were never opened).
+# DCP save; its key names match the real step_000001700 .metadata, whose tensors were never read). Steps count from 0
+# as open-transformers' loop does (tag open-1b, src/pretrain/: train/loop.py:646-650, 992-993, 1067;
+# train/checkpoint.py:285, 624; train/spike_protocol.py:85-92).
 CATALOG = {
     "pythia-410m-seed3": {"hf": "EleutherAI/pythia-410m-seed3", "spike_steps": None},
     "pythia-410m-seed4": {"hf": "EleutherAI/pythia-410m-seed4", "spike_steps": None},
-    "open-1b": {"hf": None, "spike_steps": (1782, 43737), "ckpt": "gs://gensyn-open-1b/ckpt", "every": 100},
+    "open-1b": {"hf": None, "spike_steps": (1781, 43736), "ckpt": "gs://gensyn-open-1b/ckpt", "every": 100},
 }
 # HF revisions of both repos above (their refs list, read 22 Dec 2026): step0, 1, 2, 4, ..., 512, then every 1000.
 REVISIONS = (0, *(2**i for i in range(10)), *range(1000, 143_001, 1000))
@@ -149,9 +151,10 @@ def install(model, opt, m, v, step):
         opt.state[p] = {"step": torch.tensor(float(step)), "exp_avg": m[n].clone(), "exp_avg_sq": v[n].clone()}
 
 
-def run(model, opt, batch_fn, start, n, hp, loss_fn, lr_at, apply=True):
+def run(model, opt, batch_fn, start, n, hp, loss_fn, lr_at, apply=True, post_step=None):
     """n steps on the batches of steps start..start+n-1. apply=False computes them and skips the update (m, v and the
-    step counter stay; the data cursor still moves). [(loss, pre-clip grad norm)]."""
+    step counter stay; the data cursor still moves). post_step(model) runs after every step, skipped or not (OPEN-1B's
+    LSQ scale refresh). [(loss, pre-clip grad norm)]."""
     out = []
     for s in range(start, start + n):
         for g in opt.param_groups:
@@ -159,6 +162,8 @@ def run(model, opt, batch_fn, start, n, hp, loss_fn, lr_at, apply=True):
         out.append(_grads(model, batch_fn(s), loss_fn, hp["clip"]))
         if apply:
             opt.step()
+        if post_step:
+            post_step(model)
     return out
 
 
@@ -206,11 +211,14 @@ def audit(
     lr_at=None,
     eval_fn=None,
     init=None,
+    make_opt=make_opt,
+    post_step=None,
 ):
     """The whole audit on a model loaded at checkpoint s0 < spike. batch_fn(step) -> list of micro-batches, the run's
     own batches for that step. `skip`: how many steps the clean twin skips from `spike` on (OPEN-1B skipped 5).
     `init`: a released state at s0 (load_open1b's dict); its w, m, v and step counter start the audit, and the K-step
     replay is only scored against it (rel_err, on AdamW's bias-corrected moments; k=0 skips the replay).
+    make_opt(model, hp) and post_step(model) are the run's optimizer (its param groups) and per-step hook (see run).
     Returns dates, per-step losses of every arm and the extra loss summed over `steps` against B*."""
     lr_at = lr_at or (lambda s: hp["lr"])
     b1, b2 = hp["betas"]
@@ -233,18 +241,18 @@ def audit(
     else:
         install(model, opt, m, v, s0)
     states = {"released_s0" if init else "rebuilt_s0": capture(model, opt, s0)}
-    run(model, opt, batch_fn, s0, spike - s0, hp, loss_fn, lr_at)
+    run(model, opt, batch_fn, s0, spike - s0, hp, loss_fn, lr_at, post_step=post_step)
     pre, t1 = capture(model, opt, spike), spike + skip
-    out["spike_loss_gradnorm"] = run(model, opt, batch_fn, spike, skip, hp, loss_fn, lr_at)
+    out["spike_loss_gradnorm"] = run(model, opt, batch_fn, spike, skip, hp, loss_fn, lr_at, post_step=post_step)
     states["post"] = capture(model, opt, t1)
     restore(model, opt, pre)
-    run(model, opt, batch_fn, spike, skip, hp, loss_fn, lr_at, apply=False)
+    run(model, opt, batch_fn, spike, skip, hp, loss_fn, lr_at, apply=False, post_step=post_step)
     states["clean"] = capture(model, opt, t1)
     out["dates"] = {name: date_state(model, opt, s, batch_fn, loss_fn) for name, s in states.items()}
 
     def fork(snap, n):
         restore(model, opt, snap)
-        losses = [x for x, _ in run(model, opt, batch_fn, t1, n, hp, loss_fn, lr_at)]
+        losses = [x for x, _ in run(model, opt, batch_fn, t1, n, hp, loss_fn, lr_at, post_step=post_step)]
         return losses, (eval_fn(model) if eval_fn else None)
 
     a, b = fork(states["post"], GATE)[0], fork(states["post"], GATE)[0]
